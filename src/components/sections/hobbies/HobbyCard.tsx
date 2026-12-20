@@ -5,7 +5,6 @@ import { Card } from '../../ui/card';
 import { CardMetaStrip } from '../../common/CardMetaStrip';
 import { getCategoryStyle } from '../../../lib/hobbyTheme';
 
-// Lazy-load Lightbox module so yet-another-react-lightbox isn't in initial bundle
 const ImageLightboxModal = lazy(() =>
   import('../../common/ImageLightboxModal').then((m) => ({ default: m.ImageLightboxModal }))
 );
@@ -22,7 +21,6 @@ export const HobbyCard: React.FC<HobbyCardProps> = ({ hobby, index }) => {
 
   const heroImage = images[activeImageIndex] || images[0] || '';
 
-  // Other images for side thumbnails (excluding active one, up to 4)
   const sideThumbnails = images
     .map((img, idx) => ({ img, idx }))
     .filter((item) => item.idx !== activeImageIndex)
@@ -38,9 +36,6 @@ export const HobbyCard: React.FC<HobbyCardProps> = ({ hobby, index }) => {
       className="p-5 sm:p-7 shadow-sm transition-all duration-300 flex flex-col justify-between"
     >
 
-      
-
-      {/* Card Header */}
       <div className="relative z-10">
         <div className="flex items-start justify-between gap-3 pb-3 mb-4 border-b border-light-border/60 dark:border-dark-border/60">
           <div>
@@ -65,11 +60,9 @@ export const HobbyCard: React.FC<HobbyCardProps> = ({ hobby, index }) => {
           )}
         </div>
 
-        {/* Dynamic Multi-Photo Gallery Layout */}
         {images.length > 0 && (
           <div className="mb-4">
             <div className="grid grid-cols-12 gap-2 h-44 sm:h-52">
-              {/* Primary Active Photo */}
               <div
                 className={`relative rounded-[3px] overflow-hidden border border-light-border/80 dark:border-dark-border group/hero bg-light-surface-muted dark:bg-dark-surface-muted ${
                   sideThumbnails.length > 0 ? 'col-span-8 sm:col-span-9' : 'col-span-12'
@@ -84,7 +77,6 @@ export const HobbyCard: React.FC<HobbyCardProps> = ({ hobby, index }) => {
                   decoding="async"
                 />
 
-                {/* Enlarge Trigger Button */}
                 <button
                   type="button"
                   onClick={(e) => {
@@ -98,7 +90,6 @@ export const HobbyCard: React.FC<HobbyCardProps> = ({ hobby, index }) => {
                   <Maximize2 className="w-3.5 h-3.5" />
                 </button>
 
-                {/* Image Counter Pill */}
                 <div className="absolute top-2 left-2 px-2 py-0.5 rounded-[2px] bg-black/60 backdrop-blur-xs text-xs font-mono text-white/90 flex items-center gap-1">
                   <ImageIcon className="w-3 h-3 text-terracotta dark:text-ochre" />
                   <span>
@@ -107,7 +98,6 @@ export const HobbyCard: React.FC<HobbyCardProps> = ({ hobby, index }) => {
                 </div>
               </div>
 
-              {/* Side Thumbnail Selector Column */}
               {sideThumbnails.length > 0 && (
                 <div className="col-span-4 sm:col-span-3 flex flex-col gap-1.5 h-full overflow-hidden">
                   {sideThumbnails.map(({ img, idx }) => (
@@ -134,13 +124,11 @@ export const HobbyCard: React.FC<HobbyCardProps> = ({ hobby, index }) => {
           </div>
         )}
 
-        {/* Narrative Description */}
         <p className="font-sans text-xs sm:text-sm text-light-ink-muted dark:text-dark-ink-muted leading-relaxed font-light mb-4">
           {hobby.whyDescription}
         </p>
       </div>
 
-      {/* Lightbox Modal (Loaded dynamically on-demand) */}
       {isLightboxOpen && (
         <Suspense fallback={null}>
           <ImageLightboxModal

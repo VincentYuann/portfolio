@@ -5,7 +5,6 @@ import { useSiteData } from '../../../context/SiteDataContext';
 import { Card } from '../../ui/card';
 import { SectionDivider } from '../../common/SectionDivider';
 
-
 const normalizeUrl = (url?: string) => {
   if (!url) return '';
   const trimmed = url.trim();
@@ -121,14 +120,9 @@ export const ContactSection: React.FC = () => {
 
   return (
     <section id="contact" className="relative w-full pt-8 sm:pt-12 pb-24 lg:pb-32 mb-8 scroll-mt-12 overflow-hidden bg-light-canvas dark:bg-dark-canvas">
-      {/* Architectural Background Chamber for Contact */}
       <div className="absolute inset-0 bg-gradient-to-b from-light-canvas via-light-surface-card/40 to-light-canvas dark:from-dark-canvas dark:via-dark-surface-card/40 dark:to-dark-canvas pointer-events-none z-0" />
       <div className="absolute inset-0 bg-radial-[at_50%_40%] from-terracotta/[0.03] dark:from-terracotta/[0.02] to-transparent pointer-events-none z-0" />
 
-      {/* 16:9 Cedar Wood Ground & Asymmetric Sumi-e Bamboo Art (Anchored Left for alternating rhythm) */}
-      
-
-      {/* Section Divider on Top of Section */}
       <div className="relative z-10 w-full mb-10 sm:mb-14">
         <SectionDivider label="06 // GET IN TOUCH · 連絡" shortLabel="06 // CONTACT · 連絡" />
       </div>
@@ -141,11 +135,7 @@ export const ContactSection: React.FC = () => {
           className="p-5 sm:p-8 lg:p-10 xl:p-12 transition-colors duration-300"
         >
 
-          {/* Corner Hairline Brackets (Subtle) */}
-          
-
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-start">
-            {/* Left Column: Narrative & Direct Links */}
             <div className="lg:col-span-6 flex flex-col gap-4 sm:gap-6">
               <div>
                 <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl text-light-ink dark:text-dark-ink leading-tight font-normal tracking-tight">
@@ -160,7 +150,6 @@ export const ContactSection: React.FC = () => {
                 Open to full-time engineering roles, AI systems co-ops, and technical collaboration. Send a direct message or connect through any channel below.
               </p>
 
-              {/* Direct Contact Links */}
               {(contactEmail || contactGithub || contactLinkedin) && (
                 <div className="pt-1 flex flex-wrap items-center gap-2">
                   {contactEmail && (
@@ -228,7 +217,6 @@ export const ContactSection: React.FC = () => {
               )}
             </div>
 
-            {/* Right Column: Inquiries Form */}
             <div className="lg:col-span-6 w-full lg:pl-8 lg:border-l lg:border-light-border/60 lg:dark:border-dark-border/60 pt-6 lg:pt-0 border-t lg:border-t-0 border-light-border/60 dark:border-dark-border/60">
               <div className="flex items-center justify-between mb-4 sm:mb-5">
                 <h3 className="font-serif text-base sm:text-lg text-light-ink dark:text-dark-ink font-medium">
@@ -251,7 +239,6 @@ export const ContactSection: React.FC = () => {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
-                  {/* Honeypot field for bot protection - invisible to human visitors */}
                   <div className="absolute opacity-0 -z-10 select-none pointer-events-none w-0 h-0 overflow-hidden" aria-hidden="true">
                     <label htmlFor="website_check">Leave this field blank</label>
                     <input

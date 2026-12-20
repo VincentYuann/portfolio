@@ -42,15 +42,14 @@ export const ProjectsShowcase: React.FC<ProjectsShowcaseProps> = ({ onNavigate }
     : -1;
 
   const handleNextProject = () => {
-    if (displayedProjects.length === 0) return;
-    const nextIdx = (currentIndex + 1) % displayedProjects.length;
-    openProject(displayedProjects[nextIdx]);
+    const nextProject = displayedProjects[(currentIndex + 1) % displayedProjects.length];
+    if (nextProject) openProject(nextProject);
   };
 
   const handlePrevProject = () => {
-    if (displayedProjects.length === 0) return;
-    const prevIdx = (currentIndex - 1 + displayedProjects.length) % displayedProjects.length;
-    openProject(displayedProjects[prevIdx]);
+    const prevProject =
+      displayedProjects[(currentIndex - 1 + displayedProjects.length) % displayedProjects.length];
+    if (prevProject) openProject(prevProject);
   };
 
   if (displayedProjects.length === 0) {
@@ -80,21 +79,14 @@ export const ProjectsShowcase: React.FC<ProjectsShowcaseProps> = ({ onNavigate }
       id="featured-works"
       className="section-chamber-alt relative w-full pt-8 sm:pt-12 pb-24 lg:pb-32 scroll-mt-12 overflow-hidden bg-light-canvas-soft dark:bg-dark-canvas-soft"
     >
-      {/* Architectural Background Chamber for Featured Works */}
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-light-surface-card/30 to-transparent dark:via-dark-surface/40 pointer-events-none z-0" />
-      {/* Subtle Japanese Joinery Axis Ambient Glow */}
       <div className="absolute right-0 sm:right-24 top-1/3 w-96 h-96 bg-radial-[at_center] from-ochre/[0.04] dark:from-ochre/[0.025] to-transparent pointer-events-none z-0" />
-      
-      {/* 16:9 Cedar Wood Ground & Dynamic Cresting Wave across Lower/Right Canvas */}
-      
 
-      {/* Section Divider on Top of Section */}
       <div className="relative z-10 w-full mb-10 sm:mb-14">
         <SectionDivider label="03 // FEATURED WORKS · 主な作品" shortLabel="03 // WORKS · 作品" />
       </div>
 
       <div className="w-full max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Section Header with Classical Wabi-Sabi Numerals & View All Action */}
         <SectionHeading
           title="Featured Works"
           kanjiSubtitle="主な作品"
@@ -102,7 +94,6 @@ export const ProjectsShowcase: React.FC<ProjectsShowcaseProps> = ({ onNavigate }
           actions={archiveAction}
         />
 
-        {/* Alternating Editorial Project Cards Stack */}
         <div className="flex flex-col gap-8 sm:gap-12 lg:gap-14">
             {displayedProjects.map((project, index) => {
               const isAlternate = index % 2 === 1;
@@ -118,14 +109,12 @@ export const ProjectsShowcase: React.FC<ProjectsShowcaseProps> = ({ onNavigate }
                   onMouseLeave={() => setHoveredProjectId(null)}
                   className="w-full p-5 sm:p-8 lg:p-10"
                 >
-                  
 
                   <div
                     className={`grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-12 items-center ${
                       isAlternate ? 'lg:grid-flow-dense' : ''
                     }`}
                   >
-                    {/* Visual Media Column */}
                     <div className={`lg:col-span-6 ${isAlternate ? 'lg:col-start-7' : ''}`}>
                       <div className="relative aspect-[16/9] w-full rounded-[2px] overflow-hidden bg-light-surface-muted dark:bg-dark-canvas border border-light-border/70 dark:border-dark-border/70">
                         <img
@@ -141,7 +130,6 @@ export const ProjectsShowcase: React.FC<ProjectsShowcaseProps> = ({ onNavigate }
                       </div>
                     </div>
 
-                    {/* Narrative & Specifications Column */}
                     <div
                       className={`lg:col-span-6 flex flex-col justify-center gap-4.5 sm:gap-5 ${
                         isAlternate ? 'lg:col-start-1' : ''
@@ -240,7 +228,6 @@ export const ProjectsShowcase: React.FC<ProjectsShowcaseProps> = ({ onNavigate }
           </div>
       </div>
 
-      {/* Case Study Detail Modal (Loaded dynamically on-demand) */}
       {selectedProject && (
         <Suspense fallback={null}>
           <ProjectDetailModal

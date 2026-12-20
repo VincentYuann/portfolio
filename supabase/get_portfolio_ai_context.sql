@@ -1,21 +1,3 @@
--- ==============================================================================
--- Supabase Database Function: get_portfolio_ai_context
--- ------------------------------------------------------------------------------
--- Purpose:
--- Aggregates all portfolio knowledge (profile, projects, experience, about_menu)
--- into a single, structured JSON document tailored specifically for AI consumption.
---
--- AI Filtering Rules (Zero-Leakage & Byte-Efficiency):
--- 1. Strips internal database IDs, created_at, and updated_at timestamps.
--- 2. Strips heavy binary/URL assets (e.g. project image URLs, experience logo URLs).
--- 3. Strips 'images' array and 'displayOrder' from profile hobbies.
--- 4. Normalizes overview/description fallbacks.
--- 5. Orders projects and experience by display_order ASC.
---
--- Security:
--- SECURITY DEFINER with search_path = public ensures safe execution across roles.
--- ==============================================================================
-
 CREATE OR REPLACE FUNCTION public.get_portfolio_ai_context()
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -50,7 +32,6 @@ BEGIN
         'hobbies', (
           SELECT COALESCE(
             jsonb_agg(
-              -- Strip heavy image URLs, displayOrder, and database IDs from hobbies
               h - 'images' - 'displayOrder' - 'id'
             ),
             '[]'::jsonb
@@ -124,5 +105,4 @@ BEGIN
 END;
 $$;
 
--- Grant execution permissions to anon, authenticated, and service_role
 GRANT EXECUTE ON FUNCTION public.get_portfolio_ai_context() TO anon, authenticated, service_role;

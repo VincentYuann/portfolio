@@ -6,7 +6,6 @@ import { HobbyCard } from './HobbyCard';
 import { SectionHeading } from '../../common/SectionHeading';
 import { SectionDivider } from '../../common/SectionDivider';
 
-
 interface HobbiesSectionProps {
   onNavigate?: (view: ViewMode, sectionId?: string) => void;
 }
@@ -17,7 +16,6 @@ export const HobbiesSection: React.FC<HobbiesSectionProps> = ({ onNavigate }) =>
 
   if (hobbies.length === 0) return null;
 
-  // Display top 2 hobbies on homepage, hide remaining in hobbies archive page
   const displayedHobbies = hobbies.slice(0, 2);
 
   const archiveAction = hobbies.length > 2 ? (
@@ -43,21 +41,14 @@ export const HobbiesSection: React.FC<HobbiesSectionProps> = ({ onNavigate }) =>
       id="hobbies"
       className="section-chamber-alt relative w-full pt-12 sm:pt-16 pb-28 lg:pb-36 scroll-mt-12 overflow-hidden bg-light-canvas-soft dark:bg-dark-canvas-soft"
     >
-      {/* Architectural Background Chamber for Hobbies */}
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-light-surface/20 to-transparent dark:via-dark-surface-card/40 pointer-events-none z-0" />
       <div className="absolute left-1/3 top-1/2 -translate-y-1/2 w-[28rem] max-w-full h-[28rem] bg-radial-[at_center] from-bamboo/[0.035] dark:from-bamboo/[0.02] to-transparent pointer-events-none z-0" />
 
-      {/* 16:9 Linen Texture Ground & Asymmetric Sumi-e Pine Tree on Right */}
-      
-
-      {/* Section Divider on Top of Section */}
       <div className="relative z-10 w-full mb-10 sm:mb-14">
         <SectionDivider label="05 // HOBBIES & INTERESTS · 趣味と日常" shortLabel="05 // HOBBIES · 趣味" />
       </div>
 
-      {/* Main Hobbies Content Container */}
       <div className="w-full max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Section Header */}
         <SectionHeading
           title="Hobbies & Interests"
           kanjiSubtitle="趣味と日常"
@@ -65,7 +56,6 @@ export const HobbiesSection: React.FC<HobbiesSectionProps> = ({ onNavigate }) =>
           action={archiveAction}
         />
 
-        {/* 2-Column Responsive Hobbies Grid (Top 2 on Homepage) */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-start">
           {displayedHobbies.map((hobby, idx) => (
             <HobbyCard

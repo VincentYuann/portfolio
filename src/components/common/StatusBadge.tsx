@@ -40,7 +40,6 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
   const text = activeTextClass || badgeText;
   const dotBg = activeDotBgClass || nodeActiveBg;
 
-  // Custom theme overrides from experience milestones
   const activeClass = bg && border && text
     ? `${bg} ${border} ${text} border`
     : 'bg-bamboo/10 dark:bg-bamboo/20 border border-bamboo/30 dark:border-bamboo/40 text-bamboo-dark dark:text-bamboo-light';

@@ -5,7 +5,6 @@ import { useTheme } from '../../context/ThemeContext';
 export const ThemedToaster: React.FC = () => {
   const { theme } = useTheme();
 
-  // Inverse theme: Day page gets Night toast, Night page gets Day toast
   return (
     <Toaster
       position="bottom-left"

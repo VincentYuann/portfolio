@@ -111,7 +111,6 @@ export const TYPOGRAPHY_VARIANTS: Record<TypographyVariantId, TypographyVariantI
   },
 };
 
-// Aliases for backwards compatibility
 export type DesignVariant = TypographyVariantId | 'tokonoma' | 'akari' | 'shokunin';
 
 interface VariantContextType {
@@ -168,7 +167,8 @@ export const VariantProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const toggleVariant = () => {
     const order: TypographyVariantId[] = ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7'];
     const nextIndex = (order.indexOf(variant) + 1) % order.length;
-    setVariant(order[nextIndex]);
+    const nextVariant = order[nextIndex];
+    if (nextVariant) setVariant(nextVariant);
   };
 
   const variantsList = Object.values(TYPOGRAPHY_VARIANTS);

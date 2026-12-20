@@ -12,7 +12,6 @@ const ChatInput = React.forwardRef<HTMLTextAreaElement, ChatInputProps>(
 
     React.useImperativeHandle(ref, () => internalRef.current as HTMLTextAreaElement);
 
-    // Auto-grow textarea height up to 120px
     const handleInput = React.useCallback(
       (e: React.ChangeEvent<HTMLTextAreaElement>) => {
         onChange?.(e);

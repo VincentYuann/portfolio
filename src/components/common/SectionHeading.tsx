@@ -26,7 +26,6 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
     <div
       className={`relative flex flex-col md:flex-row md:items-end justify-between mb-10 sm:mb-14 pb-6 sm:pb-8 border-b border-light-border dark:border-dark-border gap-6 overflow-hidden ${className}`}
     >
-      {/* Soft Ambient Akari Lantern Warmth */}
       <div
         className="pointer-events-none absolute -left-12 -top-10 w-full max-w-[36rem] h-72 -z-10 select-none opacity-45 dark:opacity-25"
         style={{
@@ -36,7 +35,6 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
       />
 
       <div className="max-w-4xl xl:max-w-5xl">
-        {/* Section Anchor & Index (Only rendered if numeral or categoryTag explicitly passed) */}
         {(numeral || categoryTag) && (
           <div className="flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-3">
             {numeral && (

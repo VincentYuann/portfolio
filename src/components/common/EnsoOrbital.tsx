@@ -5,20 +5,13 @@ export type EnsoPlacement = 'top-left' | 'top-right' | 'center' | 'custom';
 export interface EnsoOrbitalProps {
   className?: string;
   style?: React.CSSProperties;
-  size?: number; // Size in px (default 100)
+  size?: number;
   placement?: EnsoPlacement;
   interactive?: boolean;
   hoverOnly?: boolean;
   active?: boolean;
 }
 
-/**
- * EnsoOrbital
- * Authentic Japanese sumi-e Ensō calligraphic brush circle:
- * - Anchored right on the top-left or top-right corner vertex of the card
- * - Restored original organic calligraphic brushwork with ink bleed (not a stroked noodle)
- * - Ephemeral hover flourish: strictly hidden (opacity-0) when idle, organically reveals on card hover
- */
 export const EnsoOrbital: React.FC<EnsoOrbitalProps> = ({
   className = '',
   style: userStyle,
@@ -50,7 +43,6 @@ export const EnsoOrbital: React.FC<EnsoOrbitalProps> = ({
     custom: '',
   }[placement];
 
-  // Strictly hidden (opacity-0) when idle so cards stay clean; reveals smoothly on hover or when active
   const hoverClasses = typeof active === 'boolean'
     ? (active
         ? 'opacity-35 dark:opacity-30 scale-100 transition-all duration-500 ease-out'
@@ -79,14 +71,12 @@ export const EnsoOrbital: React.FC<EnsoOrbitalProps> = ({
         className="w-full h-full overflow-visible"
       >
         <defs>
-          {/* Subtle sumi ink bleed filter */}
           <filter id="enso-ink-bleed" x="-15%" y="-15%" width="130%" height="130%">
             <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" result="noise" />
             <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.4" xChannelSelector="R" yChannelSelector="G" />
           </filter>
         </defs>
 
-        {/* Authentic Calligraphic Sumi-e Ensō Brushstroke */}
         <g className="origin-center transition-opacity duration-300">
           <path
             d="M 100,24

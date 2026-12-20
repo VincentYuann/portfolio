@@ -8,9 +8,9 @@ export interface WashiPresetInfo {
   name: string;
   kanji: string;
   subtitle: string;
-  dayRoughness: number;    // Percentage (e.g. 8 = 8% opacity)
-  nightRoughness: number;  // Percentage (e.g. 4.5 = 4.5% opacity)
-  grainFrequency: number;  // Base frequency for SVG turbulence
+  dayRoughness: number;
+  nightRoughness: number;
+  grainFrequency: number;
   vibe: string;
   description: string;
 }
@@ -77,7 +77,6 @@ interface WashiContextType {
 const WashiContext = createContext<WashiContextType | undefined>(undefined);
 
 export const WashiProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Load saved state or default to 'kozo' (15% day, 7.5% night, 0.72 freq)
   const [preset, setPresetState] = useState<WashiPresetId>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('profolio-washi-preset');
@@ -112,7 +111,6 @@ export const WashiProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return WASHI_PRESETS.kozo.grainFrequency;
   });
 
-  // Apply CSS custom properties to documentElement
   useEffect(() => {
     if (typeof document === 'undefined') return;
 
@@ -158,8 +156,6 @@ export const WashiProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setPresetState('custom');
   }, []);
 
-  // Night is calibrated at ~40.6% of Day roughness (6.5% vs 16%) because dark pixels
-  // with screen blending accentuate grain far more intensely than cream paper with multiply blending.
   const setProportionalRoughness = useCallback((dayVal: number) => {
     const clampedDay = Math.min(35, Math.max(4, Math.round(dayVal)));
     const calculatedNight = Math.min(20, Math.max(2, Math.round(clampedDay * 0.40625 * 2) / 2));

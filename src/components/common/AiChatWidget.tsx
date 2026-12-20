@@ -18,7 +18,6 @@ export const AiChatWidget: React.FC<AiChatWidgetProps> = ({
   const [isStamping, setIsStamping] = useState(false);
   const launcherRef = useRef<HTMLButtonElement>(null);
 
-  // Global hotkeys: Cmd+K / Ctrl+K toggles widget
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -39,13 +38,11 @@ export const AiChatWidget: React.FC<AiChatWidgetProps> = ({
   };
 
   const prefetchModal = () => {
-    // Warm chunk cache before click
     import('./chat/AiChatModal');
   };
 
   return (
     <>
-      {/* ─── HANGING SEAL PLAQUE (問 SIDE TAG) ─── */}
       {!isOpen && (
         <button
           ref={launcherRef}
@@ -61,7 +58,6 @@ export const AiChatWidget: React.FC<AiChatWidgetProps> = ({
           aria-expanded={false}
           title="Ask Vincent (⌘K)"
         >
-          {/* Authentic Hanko Stamp Mark */}
           <div className="size-8 rounded-[3px] bg-terracotta text-white dark:bg-ochre dark:text-[#121316] flex items-center justify-center font-serif font-bold text-base shadow-xs group-hover:scale-105 transition-transform shrink-0 relative overflow-hidden">
             問
             {isStamping && (
@@ -77,7 +73,6 @@ export const AiChatWidget: React.FC<AiChatWidgetProps> = ({
         </button>
       )}
 
-      {/* ─── CODE-SPLIT LAZY CHAT MODAL ─── */}
       {isOpen && (
         <Suspense fallback={null}>
           <AiChatModal

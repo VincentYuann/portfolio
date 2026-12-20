@@ -38,12 +38,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate, isVisitor = fa
       toast.error(msg);
       setLoading(false);
     }
-    // On success Supabase redirects the page; the auth listener in App.tsx handles navigation.
   };
 
   return (
     <div className="min-h-screen bg-light-canvas dark:bg-dark-canvas flex flex-col items-center justify-center px-6 relative overflow-hidden">
-      {/* Simple Tactile Cedar Wood Background for Auth Chamber */}
       <div className="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-hidden">
         <img
           src="./background/white wood.webp"
@@ -65,7 +63,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate, isVisitor = fa
         />
       </div>
 
-      {/* Authentic Hanko Stamp Brand Header */}
       <div className="mb-10 flex flex-col items-center gap-3 relative z-10">
         <div className="relative p-2 flex items-center justify-center animate-seal-breathe">
           <HankoStamp className="w-18 h-18 sm:w-20 sm:h-20" char="原" />
@@ -78,7 +75,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate, isVisitor = fa
         </span>
       </div>
 
-      {/* Login Card with Japanese Double Hairline Frame & Corner Brackets */}
       <div className="interactive-card relative z-10 w-full max-w-sm bg-light-surface-card dark:bg-dark-surface-card craft-card border border-light-border dark:border-dark-border rounded-[3px] p-8 shadow-sm flex flex-col gap-5 classical-card-frame">
         <CornerBrackets size="md" />
 
@@ -130,7 +126,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate, isVisitor = fa
               disabled={loading}
               className="w-full flex items-center justify-center gap-3 px-5 py-3 rounded-[2px] bg-[#24292e] dark:bg-[#202228] hover:bg-[#1a1e22] dark:hover:bg-[#2a2d36] text-white border border-transparent dark:border-dark-border font-sans text-sm font-medium tracking-wide transition-all duration-200 shadow-sm disabled:opacity-60 cursor-pointer"
             >
-              {/* GitHub SVG icon */}
               <svg
                 className="w-5 h-5"
                 viewBox="0 0 24 24"

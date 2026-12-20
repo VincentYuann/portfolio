@@ -1,5 +1,3 @@
-// Lightweight zero-dependency LaTeX Syntax Tokenizer & Styler for Wabi-Sabi Portfolio
-
 export type LatexTokenType =
   | 'comment'
   | 'keyword'
@@ -51,7 +49,6 @@ export function tokenizeLatexLine(line: string): LatexToken[] {
   while (i < len) {
     const char = line[i];
 
-    // Comment (% to end of line)
     if (char === '%') {
       tokens.push({
         type: 'comment',
@@ -60,7 +57,6 @@ export function tokenizeLatexLine(line: string): LatexToken[] {
       break;
     }
 
-    // Inline math $...$
     if (char === '$') {
       let nextDollar = line.indexOf('$', i + 1);
       if (nextDollar === -1) {
@@ -73,16 +69,14 @@ export function tokenizeLatexLine(line: string): LatexToken[] {
       }
     }
 
-    // LaTeX Command \command
     if (char === '\\') {
       let j = i + 1;
-      // Handle special single-char commands like \\, \%, \$, etc.
-      if (j < len && !/[a-zA-Z]/.test(line[j])) {
+      if (j < len && !/[a-zA-Z]/.test(line.charAt(j))) {
         tokens.push({ type: 'macro', text: line.slice(i, j + 1) });
         i = j + 1;
         continue;
       }
-      while (j < len && /[a-zA-Z*]/.test(line[j])) {
+      while (j < len && /[a-zA-Z*]/.test(line.charAt(j))) {
         j++;
       }
       const command = line.slice(i, j);
@@ -94,14 +88,12 @@ export function tokenizeLatexLine(line: string): LatexToken[] {
       continue;
     }
 
-    // Curly / Square Brackets
     if (char === '{' || char === '}' || char === '[' || char === ']') {
       tokens.push({ type: 'bracket', text: char });
       i++;
       continue;
     }
 
-    // Plain text chunk
     let j = i;
     while (j < len && line[j] !== '%' && line[j] !== '$' && line[j] !== '\\' && line[j] !== '{' && line[j] !== '}' && line[j] !== '[' && line[j] !== ']') {
       j++;

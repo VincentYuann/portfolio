@@ -12,10 +12,6 @@ export const VARIANT_FONT_URLS: Record<TypographyVariantId, string> = {
 
 const loadedVariants = new Set<string>();
 
-/**
- * Dynamically streams font stylesheets on-demand when switching typography variants,
- * keeping the initial page load lean (~25 KB vs 1.59 MB).
- */
 export const loadVariantFonts = (variantId: TypographyVariantId): void => {
   if (typeof document === 'undefined') return;
   if (loadedVariants.has(variantId)) return;

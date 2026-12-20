@@ -27,11 +27,10 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
   hasNext = true,
   hasPrev = true,
 }) => {
-  // Keyboard arrow navigation (← / →) for power users
   useEffect(() => {
     if (!project) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      const targetTag = (e.target as HTMLElement)?.tagName;
+      const targetTag = e.target instanceof HTMLElement ? e.target.tagName : '';
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(targetTag)) return;
 
       if (e.key === 'ArrowRight' && onNext) {
@@ -55,7 +54,6 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
         showCornerBrackets={true}
         className="p-0 overflow-hidden flex flex-col z-[101]"
       >
-        {/* Modal Top Bar: Left Archive Info + Center Navigation (←/→) + Unblocked Dedicated Zone for Close Button */}
         <div className="flex items-center justify-between gap-3 px-4 sm:px-7 py-3 sm:py-3.5 border-b border-light-border dark:border-dark-border bg-light-surface-raised dark:bg-dark-surface-raised shrink-0 pr-14 sm:pr-16">
           <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
             <span className="font-serif text-terracotta dark:text-ochre text-lg sm:text-2xl font-bold shrink-0" aria-hidden="true">
@@ -66,7 +64,6 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
             </span>
           </div>
 
-          {/* Quick Prev / Next Navigator */}
           {(onPrev || onNext) && (
             <div className="flex items-center gap-1.5 shrink-0">
               <button
@@ -95,18 +92,14 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
           )}
         </div>
 
-        {/* Scrollable Content: Mobile-First Single Column & Desktop 2-Column Split */}
         <div className="p-4 sm:p-7 overflow-y-auto flex-1 min-h-0 space-y-6">
-          {/* Project Identity Header (Always at top of body for clear context) */}
           <div className="space-y-2 border-b border-light-border/60 dark:border-dark-border/60 pb-4 sm:pb-5">
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-              {/* Date Range Strip */}
               <span className="font-mono text-xs text-light-ink-muted dark:text-dark-ink-muted font-medium tracking-wider uppercase flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5 text-light-ink-muted dark:text-dark-ink-muted" />
                 {project.startDate || '2024'} - {project.endDate || (project.isActive ? 'Present' : 'Completed')}
               </span>
 
-              {/* Status Badge with Japanese subtitle across all viewports */}
               <span
                 className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[2px] font-mono text-xs font-semibold uppercase tracking-wider ${
                   project.isActive
@@ -133,12 +126,9 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
             </DialogHeader>
           </div>
 
-          {/* Main Grid: Responsive 2-Column Split on Desktop */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-            
-            {/* Left Column: Showcase Media & Technical Specifications */}
+
             <div className="lg:col-span-5 space-y-5">
-              {/* Showcase Image */}
               <div className="w-full aspect-[16/10] rounded-[2px] overflow-hidden border border-light-border/70 dark:border-dark-border relative bg-light-surface-muted dark:bg-dark-canvas shadow-inner group">
                 <img
                   src={project.image}
@@ -147,7 +137,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                   loading="lazy"
                   decoding="async"
                   onError={(e) => {
-                    (e.target as HTMLImageElement).src = './images/sumi-os-workspace.webp';
+                    e.currentTarget.src = './images/sumi-os-workspace.webp';
                   }}
                 />
                 {project.kanji && (
@@ -157,7 +147,6 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                 )}
               </div>
 
-              {/* Action Buttons for Mobile / Desktop Left Rail */}
               <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 {project.links.live && project.links.live !== '#' && (
                   <a
@@ -183,7 +172,6 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                 )}
               </div>
 
-              {/* Technologies & Substrates */}
               <div className="space-y-2 pt-2 border-t border-light-border/60 dark:border-dark-border/60">
                 <div className="font-mono text-xs uppercase tracking-wider font-bold text-light-ink-muted dark:text-dark-ink-muted">
                   Core Technologies &amp; Stack
@@ -196,9 +184,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
               </div>
             </div>
 
-            {/* Right Column: Narrative, Highlights, Metrics */}
             <div className="lg:col-span-7 space-y-5">
-              {/* Overview */}
               <div className="space-y-2">
                 <h3 className="font-serif text-base sm:text-lg text-light-ink dark:text-dark-ink font-semibold flex items-center gap-2">
                   <Layers className="w-4 h-4 text-light-ink-muted dark:text-dark-ink-muted" />
@@ -209,7 +195,6 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                 </p>
               </div>
 
-              {/* Highlights & Engineering Principles */}
               {project.bullets && project.bullets.length > 0 && (
                 <div className="space-y-2.5">
                   <h3 className="font-serif text-base sm:text-lg text-light-ink dark:text-dark-ink font-semibold flex items-center gap-2">
@@ -234,7 +219,6 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                 </div>
               )}
 
-              {/* System Metrics (if present) */}
               {project.metrics && project.metrics.length > 0 && (
                 <div className="space-y-2 pt-1">
                   <div className="font-sans text-xs uppercase tracking-wider font-semibold text-light-ink-muted dark:text-dark-ink-muted">
@@ -261,7 +245,6 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
           </div>
         </div>
 
-        {/* Modal Footer */}
         <div className="px-4 sm:px-7 py-3 sm:py-3.5 border-t border-light-border dark:border-dark-border bg-light-surface-raised dark:bg-dark-surface-raised flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3">
             <span className="font-mono text-xs text-light-ink-muted dark:text-dark-ink-muted uppercase">

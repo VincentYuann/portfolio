@@ -17,7 +17,6 @@ export const HobbiesPage: React.FC<HobbiesPageProps> = ({ onNavigate }) => {
   const { profile } = useSiteData();
   const hobbies = Array.isArray(profile.hobbies) ? profile.hobbies : [];
 
-  // Extract unique categories for pill filter bar
   const categories: string[] = ['all', ...Array.from(new Set(hobbies.map((h) => h.category).filter((c): c is string => Boolean(c))))];
 
   const filteredHobbies = hobbies.filter((hobby) => {
@@ -42,13 +41,10 @@ export const HobbiesPage: React.FC<HobbiesPageProps> = ({ onNavigate }) => {
 
   return (
     <div className="relative w-full min-h-screen overflow-x-clip">
-      {/* 16:9 Linen Texture Ground & Sumi-e Pine Tree (Retains exact Hobbies Section identity) */}
-      
+
       <PageContainer className="pt-20 sm:pt-28 pb-16 sm:pb-20 relative z-10">
-        {/* Back navigation button */}
         <ReturnToPortfolio onNavigate={onNavigate} sectionId="hobbies" />
 
-        {/* Header Title Section */}
         <SubpageHeader
           archiveKicker="Archive //"
           categoryTag="Personal Pursuits · 趣味の記録"
@@ -69,7 +65,6 @@ export const HobbiesPage: React.FC<HobbiesPageProps> = ({ onNavigate }) => {
           }
         />
 
-        {/* Filter Pills */}
         {categories.length > 2 && (
           <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-8 scrollbar-none">
             {categories.map((cat) => (
@@ -89,7 +84,6 @@ export const HobbiesPage: React.FC<HobbiesPageProps> = ({ onNavigate }) => {
           </div>
         )}
 
-        {/* Hobbies Grid */}
         {filteredHobbies.length === 0 ? (
           <div className="p-16 text-center rounded-[3px] bg-light-surface-card dark:bg-dark-surface border border-light-border dark:border-dark-border">
             <Layers className="w-10 h-10 text-light-ink-subtle dark:text-dark-ink-subtle mx-auto mb-3" />

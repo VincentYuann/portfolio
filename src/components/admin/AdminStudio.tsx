@@ -48,15 +48,15 @@ export const EditPage: React.FC<EditPageProps> = ({ onNavigate }) => {
   const [activeSection, setActiveSection] = useState<EditSection>(() => {
     if (typeof window !== 'undefined') {
       const raw = localStorage.getItem('portfolio_admin_section');
-      const saved = (raw === 'philosophy' ? 'about' : raw) as EditSection | null;
-      if (saved && SECTIONS.some((s) => s.id === saved)) {
-        return saved;
+      const normalized = raw === 'philosophy' ? 'about' : raw;
+      const matched = SECTIONS.find((s) => s.id === normalized);
+      if (matched) {
+        return matched.id;
       }
     }
     return 'intro';
   });
 
-  // Track unsaved dirty state per individual section
   const [dirtySections, setDirtySections] = useState<Record<EditSection, boolean>>({
     intro: false,
     experience: false,
@@ -66,7 +66,6 @@ export const EditPage: React.FC<EditPageProps> = ({ onNavigate }) => {
     resume: false,
   });
 
-  // Listen for dirty state changes from child editors
   useEffect(() => {
     const handleDirty = (e: Event) => {
       const customEvent = e as CustomEvent<{ section?: EditSection; dirty?: boolean }>;
@@ -106,7 +105,6 @@ export const EditPage: React.FC<EditPageProps> = ({ onNavigate }) => {
   const hasAnyDirty = Object.values(dirtySections).some(Boolean);
   const activeSectionIsDirty = Boolean(dirtySections[activeSection]);
 
-  // Protect against accidental tab close when unsaved changes exist
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       if (hasAnyDirty) {
@@ -125,31 +123,29 @@ export const EditPage: React.FC<EditPageProps> = ({ onNavigate }) => {
     }
   }, []);
 
-  // Keyboard accelerators: Cmd+S / Ctrl+S to save, 1-6 to switch sections
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Save Shortcut: Cmd+S or Ctrl+S
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
         window.dispatchEvent(new CustomEvent('portfolio-admin-save'));
         return;
       }
 
-      // Section Switching: 1-6 keys when NOT typing in input or textarea
-      const target = e.target as HTMLElement;
+      const target = e.target;
       const isInput =
-        target.tagName === 'INPUT' ||
-        target.tagName === 'TEXTAREA' ||
-        target.isContentEditable ||
-        target.tagName === 'SELECT';
+        target instanceof HTMLElement &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable ||
+          target.tagName === 'SELECT');
 
       if (!isInput && !e.metaKey && !e.ctrlKey && !e.altKey) {
         const num = parseInt(e.key, 10);
-        if (num >= 1 && num <= SECTIONS.length) {
+        const section = SECTIONS[num - 1];
+        if (section) {
           e.preventDefault();
-          const targetSection = SECTIONS[num - 1].id;
-          handleSelectSection(targetSection);
-          toast.info(`Switched to ${SECTIONS[num - 1].label} (Key ${num})`, {
+          handleSelectSection(section.id);
+          toast.info(`Switched to ${section.label} (Key ${num})`, {
             duration: 1500,
           });
         }
@@ -171,7 +167,6 @@ export const EditPage: React.FC<EditPageProps> = ({ onNavigate }) => {
 
   return (
     <div className="relative min-h-screen bg-light-canvas dark:bg-dark-canvas text-light-ink dark:text-dark-ink pt-20 pb-20 overflow-x-clip">
-      {/* Simple Tactile Cedar Wood Background for Editorial Workshop */}
       <div className="fixed inset-0 w-full h-full pointer-events-none z-0 overflow-hidden">
         <img
           src="./background/white wood.webp"
@@ -185,17 +180,14 @@ export const EditPage: React.FC<EditPageProps> = ({ onNavigate }) => {
         />
       </div>
 
-      {/* Sub Navbar: sticks just below main header with smooth horizontal scrolling and balanced spread */}
       <div className="sticky top-20 z-40 bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur-md border-b border-light-border dark:border-dark-border shadow-xs">
         <PageContainer className="h-16 flex items-center justify-between gap-3 sm:gap-4 relative">
-          {/* Scrollable Tablist on smaller screens, evenly distributed 6-column grid on desktop */}
           <div className="flex-1 min-w-0 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-1">
             <div
               role="tablist"
               aria-label="Editor sections"
               className="flex items-center gap-1.5 sm:gap-2 lg:grid lg:grid-cols-6 lg:gap-2 xl:gap-2.5 2xl:gap-3.5 w-max lg:w-full"
             >
-              {/* Section toggles with rich icons & isolated unsaved badges */}
               {SECTIONS.map((s) => {
                 const isCurrent = activeSection === s.id;
                 const isSectionDirty = Boolean(dirtySections[s.id]);
@@ -229,7 +221,6 @@ export const EditPage: React.FC<EditPageProps> = ({ onNavigate }) => {
                     <span className="font-mono text-[11px] xl:text-xs font-semibold opacity-75 shrink-0">{s.num}</span>
                     <span className="truncate">{s.shortLabel}</span>
 
-                    {/* Section-Specific Unsaved Indicator Dot */}
                     {isSectionDirty && (
                       <span
                         className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0 ml-0.5"
@@ -243,7 +234,6 @@ export const EditPage: React.FC<EditPageProps> = ({ onNavigate }) => {
             </div>
           </div>
 
-          {/* Anchored Return to Portfolio Action on the right - never cut off */}
           <div className="flex items-center shrink-0 pl-2 sm:pl-3 border-l border-light-border/60 dark:border-dark-border/60">
             <button
               onClick={handleExit}
@@ -258,7 +248,6 @@ export const EditPage: React.FC<EditPageProps> = ({ onNavigate }) => {
         </PageContainer>
       </div>
 
-      {/* Section Content */}
       <PageContainer className="py-8 sm:py-10 relative z-10">
         <div role="tabpanel" id={`panel-${activeSection}`} aria-labelledby={`tab-${activeSection}`}>
           {activeSection === 'intro' && <IntroEditor />}
@@ -270,7 +259,6 @@ export const EditPage: React.FC<EditPageProps> = ({ onNavigate }) => {
         </div>
       </PageContainer>
 
-      {/* Floating Bottom Unsaved Changes Dock (Mobile & Tablet Support - Hidden on Desktop to avoid duplicate save buttons) */}
       {hasAnyDirty && (
         <aside
           role="status"

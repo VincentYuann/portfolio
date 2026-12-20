@@ -1,9 +1,6 @@
 import React from 'react';
 import type { AboutMenuItem } from '../context/SiteDataContext';
 
-/**
- * Global fallback and asset paths
- */
 export const DEFAULT_FALLBACK_IMAGES = {
   projectWorkspace: './images/sumi-os-workspace.webp',
   komorebiSpatial: './images/komorebi-spatial.webp',
@@ -13,15 +10,11 @@ export const DEFAULT_FALLBACK_IMAGES = {
   verticalBamboo: './images/sumie-tall-vertical-bamboo.webp',
 } as const;
 
-/**
- * Standard image onError handler to safely set fallback without infinite loop
- */
 export function handleImageError(
   fallbackOrEvent?: string | React.SyntheticEvent<HTMLImageElement, Event>,
   fallbackSrc: string = DEFAULT_FALLBACK_IMAGES.projectWorkspace
 ) {
   if (fallbackOrEvent && typeof fallbackOrEvent === 'object' && 'currentTarget' in fallbackOrEvent) {
-    // Used directly as onError={handleImageError}
     const target = (fallbackOrEvent as React.SyntheticEvent<HTMLImageElement, Event>).currentTarget;
     if (target.src !== fallbackSrc && !target.src.endsWith(fallbackSrc.replace(/^\.\//, ''))) {
       target.src = fallbackSrc;
@@ -37,9 +30,6 @@ export function handleImageError(
   };
 }
 
-/**
- * Centralized Editorial About Menu Default Configuration
- */
 export const DEFAULT_ABOUT_MENU: AboutMenuItem[] = [
   {
     id: 'education',
@@ -74,9 +64,6 @@ export const DEFAULT_ABOUT_MENU: AboutMenuItem[] = [
   },
 ];
 
-/**
- * Centralized LaTeX Curriculum Vitae Template
- */
 export const DEFAULT_RESUME_LATEX = `%-------------------------
 % Vincent Yuan - Professional Curriculum Vitae
 % Full-Stack Software Engineering & Systems Architecture

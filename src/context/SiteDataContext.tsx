@@ -1,6 +1,62 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import type { RealtimeChannel } from '@supabase/supabase-js';
 
-/* ─── Types ───────────────────────────────────────────────────────── */
+interface ProjectRow {
+  id?: string;
+  title?: string;
+  kanji?: string;
+  category?: string;
+  badge?: string;
+  subtitle?: string;
+  description?: string;
+  overview?: string;
+  image?: string;
+  image_url?: string;
+  tags?: string[];
+  tech_stacks?: string[];
+  metrics?: { label: string; value: string }[];
+  bullets?: string[];
+  start_date?: string;
+  end_date?: string;
+  is_active?: boolean;
+  is_featured?: boolean;
+  status_label?: string;
+  display_order?: number;
+  github_url?: string;
+  github_link?: string;
+  live_url?: string;
+  live_link?: string;
+  case_study_text?: string;
+  links?: { github?: string; live?: string; caseStudyText?: string };
+}
+
+interface ExperienceRow {
+  id?: string;
+  title?: string;
+  company?: string;
+  location?: string;
+  start_date?: string;
+  startDate?: string;
+  end_date?: string;
+  endDate?: string;
+  description?: string;
+  overview?: string;
+  bullets?: string[];
+  tags?: string[];
+  tech_stacks?: string[];
+  is_active?: boolean;
+  isActive?: boolean;
+  status_label?: string;
+  statusLabel?: string;
+  logo_url?: string;
+  logoUrl?: string;
+  logo?: string;
+  kanji?: string;
+  kanji_subtitle?: string;
+  kanjiSubtitle?: string;
+  display_order?: number;
+  displayOrder?: number;
+}
 
 export interface CapabilityPillar {
   label: string;
@@ -8,11 +64,6 @@ export interface CapabilityPillar {
   tags?: string[];
 }
 
-/**
- * Robustly sanitizes and extracts technology tags from a capability pillar,
- * removing any corrupted Unicode replacement bytes (U+FFFD) and splitting across
- * whitespace, middle dots, commas, bullets, and slashes.
- */
 export function parsePillarTags(pillar: { items?: string; tags?: string[] }): string[] {
   if (Array.isArray(pillar.tags) && pillar.tags.length > 0) {
     return pillar.tags.filter((t) => Boolean(t && t.trim() && !t.includes('\uFFFD') && !/^[\s·,・•|/]+$/.test(t)));
@@ -33,10 +84,10 @@ export interface HankoCardLine {
 }
 
 export interface HankoCardConfig {
-  headerLabel?: string;       // e.g. "SEAL / 認印"
-  locationArchive?: string;   // e.g. "KYOTO ARCHIVE" or "TORONTO, CA"
-  statusBadge?: string;       // e.g. "AVAILABLE FOR WORK"
-  avatarUrl?: string;         // e.g. profile picture URL or uploaded avatar
+  headerLabel?: string;
+  locationArchive?: string;
+  statusBadge?: string;
+  avatarUrl?: string;
   lines?: HankoCardLine[];
 }
 
@@ -162,8 +213,6 @@ export const EMPTY_PROFILE: SiteProfile = {
   hobbies: [],
 };
 
-/* ─── Context ─────────────────────────────────────────────────────── */
-
 const SiteDataContext = createContext<SiteData>({
   profile: EMPTY_PROFILE,
   projects: [],
@@ -175,13 +224,11 @@ const SiteDataContext = createContext<SiteData>({
 
 export const useSiteData = () => useContext(SiteDataContext);
 
-/* ─── Helper to normalize project row from Supabase ─────────────── */
-function mapRowToProject(row: any, index?: number): Project {
+function mapRowToProject(row: ProjectRow, index?: number): Project {
   const title = row.title || '';
   const id = row.id || title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   const overview = row.overview || row.description || '';
-  
-  // Bullets array from canonical bullets column
+
   const bullets: string[] = Array.isArray(row.bullets) ? row.bullets : [];
 
   const isFeatured = typeof row.is_featured === 'boolean' 
@@ -227,8 +274,6 @@ function mapRowToProject(row: any, index?: number): Project {
   };
 }
 
-/* ─── Provider ────────────────────────────────────────────────────── */
-
 export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [profile, setProfile] = useState<SiteProfile>(() => {
     if (typeof window !== 'undefined') {
@@ -244,7 +289,6 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return EMPTY_PROFILE;
   });
 
-  
   const [projects, setProjects] = useState<Project[]>(() => {
     if (typeof window !== 'undefined') {
       try {
@@ -309,14 +353,12 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           if (cachedHobbies) localHobbiesOverride = JSON.parse(cachedHobbies);
         } catch {}
 
-        // Cloud database always wins over stale browser cache; fallback to local cache then empty array
         const mappedHobbies: HobbyItem[] =
           dbHobbies ||
           (localHobbiesOverride && Array.isArray(localHobbiesOverride)
             ? localHobbiesOverride
             : []);
 
-        // Keep local cache in sync with cloud database
         if (dbHobbies) {
           try {
             localStorage.setItem('portfolio_hobbies_override', JSON.stringify(dbHobbies));
@@ -350,7 +392,7 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           linkedin: row.linkedin || '',
           role:     row.role     || '',
           capability_pillars: Array.isArray(row.capability_pillars)
-            ? row.capability_pillars.map((p: any) => ({
+            ? row.capability_pillars.map((p: Partial<CapabilityPillar>) => ({
                 label: (p.label || '').trim(),
                 tags: parsePillarTags(p),
                 items: p.items || '',
@@ -369,11 +411,10 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
 
       if (projectsRes.data && projectsRes.data.length > 0) {
-        const mapped = projectsRes.data.map((row: any, idx: number) => {
+        const mapped = (projectsRes.data as ProjectRow[]).map((row, idx) => {
           return mapRowToProject(row, idx);
         });
 
-        // Sort mapped projects by displayOrder if present
         mapped.sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
         setProjects(mapped);
         try {
@@ -384,7 +425,7 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
 
       if (expRes.data && expRes.data.length > 0) {
-        const mappedExp: ExperienceRecord[] = expRes.data.map((row: any, idx: number) => {
+        const mappedExp: ExperienceRecord[] = (expRes.data as ExperienceRow[]).map((row, idx) => {
           const isCurrent =
             row.is_active ??
             row.isActive ??
@@ -392,7 +433,6 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               row.endDate?.toLowerCase().includes('present') ||
               idx === 0);
 
-          // Extract bullets from array or split description
           let bullets: string[] = [];
           if (Array.isArray(row.bullets) && row.bullets.length > 0) {
             bullets = row.bullets;
@@ -403,7 +443,6 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               .filter((p: string) => p.length > 0);
           }
 
-          // Default overview summary if not explicitly provided
           const overview =
             row.overview ||
             (idx === 0
@@ -456,7 +495,6 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           };
         });
 
-        // Sort by displayOrder ascending
         mappedExp.sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
         setExperiences(mappedExp);
         try {
@@ -473,10 +511,9 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   useEffect(() => {
-    // Defer network sync to idle time to guarantee 0ms main thread blocking during FCP/LCP
     let timer: ReturnType<typeof setTimeout> | undefined;
     let idleId: number | undefined;
-    let channel: any = null;
+    let channel: RealtimeChannel | null = null;
 
     const startSync = async () => {
       fetchAll();
@@ -491,22 +528,23 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         .subscribe();
     };
 
-    if ('requestIdleCallback' in window) {
-      idleId = (window as any).requestIdleCallback(startSync, { timeout: 2000 });
+    if (typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(startSync, { timeout: 2000 });
     } else {
       timer = setTimeout(startSync, 1000);
     }
 
     return () => {
-      if (idleId !== undefined && 'cancelIdleCallback' in window) {
-        (window as any).cancelIdleCallback(idleId);
+      if (idleId !== undefined && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
       }
       if (timer !== undefined) {
         clearTimeout(timer);
       }
       if (channel) {
+        const ch = channel;
         import('../lib/supabase').then(({ supabase }) => {
-          supabase?.removeChannel(channel);
+          supabase?.removeChannel(ch);
         });
       }
     };

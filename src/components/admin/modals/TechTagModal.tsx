@@ -170,9 +170,6 @@ interface TechTagModalProps {
   onChange: (tags: string[]) => void;
 }
 
-/**
- * Live search preview showing verified brand status or clean text-only fallback (no emojis)
- */
 const SearchBadgePreview: React.FC<{ query: string }> = ({ query }) => {
   const { isOfficialBrand, canonicalName } = useTechIcon(query);
   const name = canonicalName || query.trim();
@@ -227,7 +224,6 @@ export const TechTagModal: React.FC<TechTagModalProps> = ({
     });
   }, [allTags, search]);
 
-  // Live Iconify discovery for arbitrary search terms
   useEffect(() => {
     const q = search.trim();
     if (q.length < 2) {
@@ -261,6 +257,7 @@ export const TechTagModal: React.FC<TechTagModalProps> = ({
     if (toIdx < 0 || toIdx >= selectedTags.length || fromIdx === toIdx) return;
     const next = [...selectedTags];
     const [moved] = next.splice(fromIdx, 1);
+    if (moved === undefined) return;
     next.splice(toIdx, 0, moved);
     onChange(next);
   };
@@ -321,7 +318,6 @@ export const TechTagModal: React.FC<TechTagModalProps> = ({
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent fullscreen showCornerBrackets={false} className="p-0 gap-0 overflow-hidden flex flex-col">
-        {/* Header - Distilled, uncluttered header with integrated count & actions */}
         <div className="px-4 py-3 sm:px-6 sm:py-3.5 border-b border-light-border dark:border-dark-border shrink-0 pr-14 sm:pr-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
             <Layers className="w-4 h-4 text-terracotta dark:text-ochre shrink-0" />
@@ -337,7 +333,6 @@ export const TechTagModal: React.FC<TechTagModalProps> = ({
             </Badge>
           </div>
 
-          {/* Quick Accordion Collapse/Expand Controls */}
           {!search && (
             <div className="flex items-center gap-1.5 text-2xs sm:text-xs font-mono shrink-0">
               <button
@@ -359,7 +354,6 @@ export const TechTagModal: React.FC<TechTagModalProps> = ({
           )}
         </div>
 
-        {/* Search Bar - Generous breathing room, accessible touch input */}
         <div className="px-4 py-2.5 sm:px-6 sm:py-3 border-b border-light-border/60 dark:border-dark-border/60 bg-light-surface/40 dark:bg-dark-surface-muted/20 shrink-0">
           <div className="relative flex items-center gap-2">
             <div className="relative flex-1">
@@ -406,7 +400,6 @@ export const TechTagModal: React.FC<TechTagModalProps> = ({
           {search.trim() && <SearchBadgePreview query={search.trim()} />}
         </div>
 
-        {/* Selected Tags Tray - Clean horizontal scroll/wrap with ample breathing room */}
         {selectedTags.length > 0 && (
           <div className="px-4 py-2.5 sm:px-6 sm:py-3 bg-terracotta/5 dark:bg-ochre/5 border-b border-light-border/60 dark:border-dark-border/60 shrink-0 flex flex-col gap-1.5">
             <div className="flex items-center justify-between text-2xs font-mono text-terracotta dark:text-ochre">
@@ -461,11 +454,9 @@ export const TechTagModal: React.FC<TechTagModalProps> = ({
           </div>
         )}
 
-        {/* Scrollable Categories / Search Results */}
         <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 space-y-4">
           {searchResults ? (
             <div className="space-y-5">
-              {/* Preloaded Matching Badges */}
               <div>
                 <div className="flex items-center justify-between mb-3">
                   <span className="font-mono text-xs text-light-ink-muted dark:text-dark-ink-muted uppercase tracking-wider">
@@ -506,7 +497,6 @@ export const TechTagModal: React.FC<TechTagModalProps> = ({
                 )}
               </div>
 
-              {/* Dynamic Iconify Suggestions if discovered */}
               {dynamicSuggestions.length > 0 && (
                 <div className="pt-2 border-t border-light-border/60 dark:border-dark-border/60">
                   <div className="flex items-center gap-1.5 mb-3">
@@ -543,7 +533,6 @@ export const TechTagModal: React.FC<TechTagModalProps> = ({
                 </div>
               )}
 
-              {/* Add Custom Directly */}
               <div className="text-center pt-4">
                 <Button
                   type="button"
@@ -566,7 +555,6 @@ export const TechTagModal: React.FC<TechTagModalProps> = ({
                   key={cat.category}
                   className="border-b border-light-border/70 dark:border-dark-border/70 pb-3"
                 >
-                  {/* Collapsible Category Header Bar - flat and architectural */}
                   <button
                     type="button"
                     aria-expanded={!isCollapsed}
@@ -596,7 +584,6 @@ export const TechTagModal: React.FC<TechTagModalProps> = ({
                     </div>
                   </button>
 
-                  {/* Expanded Tags Grid */}
                   {!isCollapsed && (
                     <div className="pt-2 pb-1 px-1">
                       <div className="flex flex-wrap gap-1.5 sm:gap-2">
@@ -632,7 +619,6 @@ export const TechTagModal: React.FC<TechTagModalProps> = ({
           )}
         </div>
 
-        {/* Footer - Clear primary action with comfortable touch target */}
         <div className="p-3 sm:px-6 sm:py-3.5 border-t border-light-border dark:border-dark-border bg-light-surface/90 dark:bg-dark-surface-card shrink-0 flex items-center justify-between gap-3">
           <span className="font-sans text-xs text-light-ink-muted dark:text-dark-ink-muted hidden sm:inline">
             Official Simple Icons &amp; Devicon dynamic integration

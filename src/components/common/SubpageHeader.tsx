@@ -11,10 +11,6 @@ export interface SubpageHeaderProps {
   className?: string;
 }
 
-/**
- * Standardized Subpage Header matching editorial Akari typography and layout grid.
- * Used across ProjectsPage, HobbiesPage, ResumePage, and VisualSystemPage.
- */
 export const SubpageHeader: React.FC<SubpageHeaderProps> = ({
   archiveKicker,
   categoryTag,

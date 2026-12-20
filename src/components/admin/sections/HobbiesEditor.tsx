@@ -55,7 +55,6 @@ const newHobbyTemplate = (pos: number): HobbyItem => ({
 export const HobbiesEditor: React.FC = () => {
   const { hobbies: contextHobbies, profile: contextProfile, refresh } = useSiteData();
 
-  // Local state for list of hobbies
   const [hobbies, setHobbies] = useState<HobbyItem[]>(() =>
     getHobbiesFromData(contextProfile?.hobbies, contextHobbies)
   );
@@ -72,7 +71,6 @@ export const HobbiesEditor: React.FC = () => {
     setHobbies(getHobbiesFromData(contextProfile?.hobbies, contextHobbies));
   }, [contextProfile?.hobbies, contextHobbies]);
 
-  // Sync from context when context changes
   useEffect(() => {
     resetHobbies();
   }, [resetHobbies]);
@@ -83,7 +81,6 @@ export const HobbiesEditor: React.FC = () => {
     handleSaveRef.current();
   });
 
-  // Drag and drop handlers
   const handleDragStart = (idx: number) => (e: React.DragEvent<HTMLDivElement>) => {
     setDraggedIdx(idx);
     e.dataTransfer.effectAllowed = 'move';
@@ -114,6 +111,7 @@ export const HobbiesEditor: React.FC = () => {
     notifyDirty();
     const copy = [...hobbies];
     const [moved] = copy.splice(draggedIdx, 1);
+    if (!moved) return;
     copy.splice(targetIdx, 0, moved);
 
     const reordered = copy.map((item, idx) => ({ ...item, displayOrder: idx + 1 }));
@@ -123,14 +121,12 @@ export const HobbiesEditor: React.FC = () => {
     toast.success(`Moved "${moved.title || 'Hobby'}" to position #${targetIdx + 1}`);
   };
 
-  // Keyboard save listener (Cmd+S / Ctrl+S)
   useEffect(() => {
     const handleGlobalSave = () => handleSave();
     window.addEventListener('portfolio-admin-save', handleGlobalSave);
     return () => window.removeEventListener('portfolio-admin-save', handleGlobalSave);
   }, [hobbies]);
 
-  // Update specific hobby
   const updateHobby = (id: string, patch: Partial<HobbyItem>) => {
     notifyDirty();
     setHobbies((prev) =>
@@ -138,7 +134,6 @@ export const HobbiesEditor: React.FC = () => {
     );
   };
 
-  // Move hobby up / down in order
   const moveHobby = (index: number, direction: 'up' | 'down') => {
     if (direction === 'up' && index === 0) return;
     if (direction === 'down' && index === hobbies.length - 1) return;
@@ -146,14 +141,15 @@ export const HobbiesEditor: React.FC = () => {
     setHobbies((prev) => {
       const copy = [...prev];
       const targetIndex = direction === 'up' ? index - 1 : index + 1;
-      const temp = copy[index];
-      copy[index] = copy[targetIndex];
-      copy[targetIndex] = temp;
+      const current = copy[index];
+      const target = copy[targetIndex];
+      if (!current || !target) return prev;
+      copy[index] = target;
+      copy[targetIndex] = current;
       return copy.map((item, idx) => ({ ...item, displayOrder: idx + 1 }));
     });
   };
 
-  // Add new hobby item
   const handleAddHobby = () => {
     notifyDirty();
     const created = newHobbyTemplate(hobbies.length + 1);
@@ -162,7 +158,6 @@ export const HobbiesEditor: React.FC = () => {
     toast.success('New hobby card created. Click Save to persist.');
   };
 
-  // Delete hobby with undo capability
   const handleDeleteHobby = (id: string) => {
     const target = hobbies.find((h) => h.id === id);
     if (!target) return;
@@ -187,7 +182,6 @@ export const HobbiesEditor: React.FC = () => {
     });
   };
 
-  // Add image URL manually
   const handleAddImageUrl = (hobbyId: string) => {
     const url = (newImageUrls[hobbyId] || '').trim();
     if (!url) {
@@ -214,7 +208,6 @@ export const HobbiesEditor: React.FC = () => {
     toast.success('Image added to gallery.');
   };
 
-  // Upload image file directly to Supabase Storage
   const handleFileUpload = async (hobbyId: string, e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -249,7 +242,6 @@ export const HobbiesEditor: React.FC = () => {
     }
   };
 
-  // Remove image from a hobby
   const handleRemoveImage = (hobbyId: string, imgIndex: number) => {
     notifyDirty();
     setHobbies((prev) =>
@@ -263,7 +255,6 @@ export const HobbiesEditor: React.FC = () => {
     );
   };
 
-  // Set image as main hero image (move to index 0)
   const handleSetMainImage = (hobbyId: string, imgIndex: number) => {
     if (imgIndex === 0) return;
     notifyDirty();
@@ -272,6 +263,7 @@ export const HobbiesEditor: React.FC = () => {
         if (h.id === hobbyId) {
           const copy = [...h.images];
           const [selected] = copy.splice(imgIndex, 1);
+          if (selected === undefined) return h;
           copy.unshift(selected);
           return { ...h, images: copy };
         }
@@ -281,7 +273,6 @@ export const HobbiesEditor: React.FC = () => {
     toast.success('Selected image set as main display photo.');
   };
 
-  // Save to Supabase and LocalStorage
   const handleSave = async () => {
     if (saveState === 'saving') return;
     setSaveState('saving');
@@ -339,7 +330,6 @@ export const HobbiesEditor: React.FC = () => {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      {/* Universal Section Header */}
       <EditorSectionHeader
         title="Hobbies & Interests"
         subtitle="Manage personal pursuits, photo galleries, and commentary."
@@ -350,7 +340,6 @@ export const HobbiesEditor: React.FC = () => {
         addLabel="Add Hobby"
       />
 
-      {/* Hobbies Cards List using Universal EditorCardShell */}
       <div className="space-y-4 sm:space-y-5">
         {hobbies.map((hobby, index) => {
           const isExpanded = expandedId === hobby.id;
@@ -405,7 +394,6 @@ export const HobbiesEditor: React.FC = () => {
               isOver={dragOverIdx === index}
             >
               <div className="space-y-5 pt-1">
-                {/* Row 1: Title, Kanji, Category */}
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
                   <div className="sm:col-span-6 space-y-1.5">
                     <Label className="text-xs font-mono uppercase text-light-ink-muted dark:text-dark-ink-muted">
@@ -457,7 +445,6 @@ export const HobbiesEditor: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Row 2: Subtitle */}
                 <div className="space-y-1.5">
                   <Label className="text-xs font-mono uppercase text-light-ink-muted dark:text-dark-ink-muted">
                     Subtitle / Focus Summary
@@ -470,7 +457,6 @@ export const HobbiesEditor: React.FC = () => {
                   />
                 </div>
 
-                {/* Row 3: Supabase Storage Multi-Image Gallery Manager (Up to 5 pictures) */}
                 <div className="space-y-3 pt-3 border-t border-light-border/50 dark:border-dark-border/50">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
@@ -480,7 +466,6 @@ export const HobbiesEditor: React.FC = () => {
                       </span>
                     </div>
 
-                    {/* Direct File Upload Button */}
                     <label
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] text-xs font-mono border border-terracotta/40 dark:border-ochre/40 text-terracotta dark:text-ochre bg-terracotta/5 dark:bg-ochre/10 hover:bg-terracotta/15 dark:hover:bg-ochre/20 cursor-pointer transition-colors shadow-2xs ${
                         !canAddMoreImages || isUploading ? 'opacity-50 pointer-events-none' : ''
@@ -507,7 +492,6 @@ export const HobbiesEditor: React.FC = () => {
                     </label>
                   </div>
 
-                  {/* Image URL Thumbnails List */}
                   {imageCount > 0 ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-2">
                       {hobby.images.map((imgUrl, imgIdx) => (
@@ -520,7 +504,7 @@ export const HobbiesEditor: React.FC = () => {
                             alt={`Preview ${imgIdx + 1}`}
                             className="w-12 h-12 rounded-[3px] object-cover border border-light-border/40 dark:border-dark-border/40 shrink-0"
                             onError={(e) => {
-                              (e.target as HTMLElement).style.opacity = '0.3';
+                              e.currentTarget.style.opacity = '0.3';
                             }}
                           />
                           <div className="min-w-0 flex-1 overflow-hidden">
@@ -554,7 +538,6 @@ export const HobbiesEditor: React.FC = () => {
                     </p>
                   )}
 
-                  {/* Add Image URL Row */}
                   {canAddMoreImages && (
                     <div className="flex items-center gap-2 pt-2">
                       <Input
@@ -585,7 +568,6 @@ export const HobbiesEditor: React.FC = () => {
                   )}
                 </div>
 
-                {/* Row 4: Reflection & Commentary */}
                 <div className="space-y-1.5">
                   <Label className="text-xs font-mono uppercase text-light-ink-muted dark:text-dark-ink-muted block">
                     Reflection & Commentary
@@ -612,7 +594,6 @@ export const HobbiesEditor: React.FC = () => {
         )}
       </div>
 
-      {/* Kanji Picker Modal */}
       <KanjiPickerModal
         isOpen={Boolean(kanjiPickerTargetId)}
         onClose={() => setKanjiPickerTargetId(null)}

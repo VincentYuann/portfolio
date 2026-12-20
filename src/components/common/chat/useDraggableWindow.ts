@@ -28,14 +28,13 @@ export function useDraggableWindow({
   const handleDesktopDragStart = (e: React.PointerEvent) => {
     if (disabled || e.button !== 0) return;
 
-    // Prevent text selection during drag
     e.preventDefault();
 
-    const target = e.currentTarget as HTMLElement;
+    const target = e.currentTarget;
+    if (!(target instanceof HTMLElement)) return;
     try {
       target.setPointerCapture(e.pointerId);
     } catch {
-      // Ignore pointer capture fallback
     }
 
     const rect = chatWindowRef.current?.getBoundingClientRect();
@@ -94,7 +93,6 @@ export function useDraggableWindow({
       try {
         target.releasePointerCapture(upEv.pointerId);
       } catch {
-        // Ignore pointer release
       }
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);

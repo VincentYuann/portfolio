@@ -35,7 +35,6 @@ interface MilestoneTheme {
   bulletOrdinalClass: string;
 }
 
-// Quiet architectural milestone theme strictly adhering to editorial discipline
 const CANONICAL_MILESTONE_THEME: MilestoneTheme = {
   primary: '#B5482E',
   textClass: 'text-light-ink dark:text-dark-ink',
@@ -57,7 +56,6 @@ const getMilestoneTheme = (_idx: number): MilestoneTheme => {
   return CANONICAL_MILESTONE_THEME;
 };
 
-// Formats bullet points with high-contrast bold lead-in anchors for rapid recruiter scanning
 function renderBulletContent(pt: string) {
   const colonIdx = pt.indexOf(':');
   if (colonIdx > 0 && colonIdx < 40) {
@@ -90,21 +88,17 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({ onNavigate
   const { experiences } = useSiteData();
   const list = Array.isArray(experiences) ? experiences : [];
 
-  // Track expanded cards for progressive disclosure in stack mode (mobile)
-  // All cards remain collapsed by default for clean initial glanceability
   const [expandedCards, setExpandedCards] = useState<Record<string | number, boolean>>({});
 
-  // Track active/selected milestone for scroll-spy and dual-rail detail view
   const [activeCardId, setActiveCardId] = useState<string | number | null>(() => {
-    return list.length > 0 ? (list[0].id || 0) : null;
+    const first = list[0];
+    return first ? (first.id || 0) : null;
   });
 
-  // Track hovered card so strictly ONE paint brush Ensō animation appears on hover and disappears on unhover
   const [hoveredCardId, setHoveredCardId] = useState<string | number | null>(null);
 
   const cardRefs = useRef<Record<string | number, HTMLElement | null>>({});
 
-  // Scroll spy: auto-light up milestone when user scrolls down
   useEffect(() => {
     if (typeof window === 'undefined' || !('IntersectionObserver' in window) || list.length === 0) return;
 
@@ -144,28 +138,20 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({ onNavigate
 
   return (
     <section id="experience" className="relative w-full pt-12 sm:pt-16 pb-28 lg:pb-36 scroll-mt-12 overflow-hidden bg-light-canvas dark:bg-dark-canvas">
-      {/* Architectural Background Chamber for Experience */}
       <div className="absolute inset-0 bg-gradient-to-b from-light-canvas via-light-surface/40 to-light-canvas dark:from-dark-canvas dark:via-dark-surface/40 dark:to-dark-canvas pointer-events-none z-0" />
-      {/* Subtle Japanese Joinery Axis Ambient Glow */}
       <div className="absolute left-0 sm:left-24 top-1/4 w-96 h-96 bg-radial-[at_center] from-ochre/[0.04] dark:from-ochre/[0.025] to-transparent pointer-events-none z-0" />
-      
-      {/* 16:9 Linen Texture Ground & Asymmetric Sumi-e Bamboo Art (Anchored Left for alternating rhythm) */}
-      
 
-      {/* Section Divider on Top of Section */}
       <div className="relative z-10 w-full mb-10 sm:mb-14">
         <SectionDivider label="02 // WORK & MILESTONES · 職歴" shortLabel="02 // CAREER · 職歴" />
       </div>
 
       <div className="w-full max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Section Header with Classical Wabi-Sabi Numerals & Standardized Layout */}
         <SectionHeading
           title="Work & Milestones"
           kanjiSubtitle="職歴"
           description="A chronology of software engineering roles, full-stack systems development, and real-world impact."
           actions={
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-              {/* Resume Link */}
               <a
                 href="#resume"
                 onClick={(e) => {
@@ -185,12 +171,9 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({ onNavigate
           }
         />
 
-        {/* DUAL-RAIL ASYMMETRIC VIEW (Non-mobile: Desktop and wide tablets lg+) */}
         <div className="hidden lg:grid grid-cols-12 gap-8 items-start">
-          {/* Left Rail (5 cols): Master Milestones Navigation */}
           <div className="col-span-5 sticky top-24 space-y-4">
             <div className="relative space-y-4 sm:space-y-4.5">
-              {/* Vertical Joinery Spine - Positioned at 12px from left */}
               <div className="absolute left-3 top-4 bottom-5 w-[2px] bg-gradient-to-b from-[#CDB38B] via-[#CDB38B]/60 to-[#CDB38B]/20 dark:from-[#404450] dark:via-ochre/40 dark:to-[#404450]/20 pointer-events-none rounded-full z-0" />
 
               {list.map((exp, idx) => {
@@ -201,7 +184,6 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({ onNavigate
 
                 return (
                   <div key={cardKey} className="relative flex items-center group">
-                    {/* Timeline Node - Pinned precisely on the vertical spine line at left-3 (12px) */}
                     <span
                       className={`absolute left-3 top-1/2 -translate-x-1/2 -translate-y-1/2 transition-all duration-300 pointer-events-none z-20 flex items-center justify-center ${
                         isSelected
@@ -218,7 +200,6 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({ onNavigate
                       />
                     </span>
 
-                    {/* Milestone Card Button - Offset to the right of the spine */}
                     <button
                       type="button"
                       onClick={() => setActiveCardId(cardKey)}
@@ -228,7 +209,6 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({ onNavigate
                           : 'bg-light-surface-card/60 dark:bg-dark-surface-card/60 border-light-border dark:border-dark-border hover:border-light-border-strong dark:hover:border-dark-border-strong hover:bg-light-surface-card dark:hover:bg-dark-surface-card'
                       }`}
                     >
-                      {/* Emblem */}
                       <div className={`w-14 h-14 rounded-[2px] border ${isSelected ? theme.emblemBorder : 'border-light-border dark:border-dark-border'} bg-light-surface dark:bg-dark-surface-raised flex items-center justify-center overflow-hidden shrink-0 mt-0.5 shadow-2xs`}>
                         {exp.logoUrl ? (
                           <img
@@ -275,13 +255,13 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({ onNavigate
             </div>
           </div>
 
-          {/* Right Rail (7 cols): Active Milestone Detailed Dossier */}
           <div className="col-span-7">
             {(() => {
               const activeIndex = list.findIndex(
                 (exp, idx) => String(exp.id || idx) === String(activeCardId)
               );
               const activeExp = activeIndex >= 0 ? list[activeIndex] : list[0];
+              if (!activeExp) return null;
               const activeIdx = activeIndex >= 0 ? activeIndex : 0;
               const theme = getMilestoneTheme(activeIdx);
               const isCurrent = typeof activeExp.isActive === 'boolean' ? activeExp.isActive : activeIdx === 0;
@@ -294,9 +274,7 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({ onNavigate
 
               return (
                 <Card className="p-6 sm:p-8 lg:p-9 relative">
-                  
 
-                  {/* Metadata Header Strip */}
                   <CardMetaStrip
                     index={activeIdx + 1}
                     startDate={activeExp.startDate}
@@ -312,7 +290,6 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({ onNavigate
                     }}
                   />
 
-                  {/* Role Title & Organization */}
                   <div className="mt-3.5 flex items-start justify-between gap-4">
                     <div>
                       <h3 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-normal text-light-ink dark:text-dark-ink tracking-tight leading-snug">
@@ -329,7 +306,6 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({ onNavigate
                       </div>
                     </div>
 
-                    {/* Seal Emblem: Scaled to w-16 h-16 sm:w-20 sm:h-20 */}
                     <div className={`w-16 h-16 sm:w-20 sm:h-20 rounded-[2px] border ${theme.emblemBorder} bg-light-surface dark:bg-dark-surface-raised flex items-center justify-center shrink-0 shadow-xs`}>
                       {activeExp.logoUrl ? (
                         <img
@@ -346,14 +322,12 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({ onNavigate
                     </div>
                   </div>
 
-                  {/* Narrative Overview with comfortable reading measure */}
                   {activeExp.overview && (
                     <p className="font-sans text-sm sm:text-base text-light-ink dark:text-dark-ink leading-relaxed font-normal mt-5 pb-5 border-b border-light-border/60 dark:border-dark-border/60 max-w-2xl">
                       {activeExp.overview}
                     </p>
                   )}
 
-                  {/* Contributions & Quantified Impact - Synced to Numbered Micro-Cards */}
                   {bullets.length > 0 && (
                     <div className="mt-6 space-y-3.5">
                       <div className="flex items-center gap-2 text-sm sm:text-base font-serif font-semibold text-light-ink dark:text-dark-ink">
@@ -378,7 +352,6 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({ onNavigate
                     </div>
                   )}
 
-                  {/* Tech Stack */}
                   {activeExp.tags && activeExp.tags.length > 0 && (
                     <div className="mt-7 pt-6 border-t border-light-border/60 dark:border-dark-border/60">
                       <div className="text-xs font-mono uppercase tracking-wider text-light-ink-muted dark:text-dark-ink-muted font-bold mb-3">
@@ -397,12 +370,9 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({ onNavigate
           </div>
         </div>
 
-        {/* LINEAR TIMELINE CONTAINER (Exclusively on mobile & tablet: lg:hidden) */}
         <div className="relative timeline-container lg:hidden">
-          {/* Vertical Joinery Axis Line: Crisp architectural spine rail */}
           <div className="absolute left-3.5 sm:left-5 top-8 bottom-10 w-[2px] bg-gradient-to-b from-[#CDB38B] via-[#CDB38B] to-[#CDB38B]/40 dark:from-[#404450] dark:via-ochre/60 dark:to-[#404450]/40 -translate-x-1/2 pointer-events-none z-0 rounded-full shadow-2xs" />
 
-          {/* Milestone Cards Stack */}
           <div className="flex flex-col gap-10 sm:gap-14 lg:gap-16">
             {list.map((exp, idx) => {
               const cardKey = exp.id || idx;
@@ -411,7 +381,6 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({ onNavigate
               const isCurrent = typeof exp.isActive === 'boolean' ? exp.isActive : idx === 0;
               const theme = getMilestoneTheme(idx);
 
-              // Extract bullet points
               const bullets = Array.isArray(exp.bullets) && exp.bullets.length > 0
                 ? exp.bullets
                 : exp.description
@@ -439,7 +408,6 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({ onNavigate
                   }`}
                   id={`milestone-${idx + 1}`}
                 >
-                  {/* Editorial Timeline Marker: Distinct bordered craft node */}
                   <button
                     type="button"
                     aria-label={`Jump to ${exp.company} milestone`}
@@ -458,7 +426,6 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({ onNavigate
                     )}
                   </button>
 
-                  {/* Milestone Card Frame */}
                   <Card
                     withEnso
                     ensoSize={112}
@@ -469,11 +436,7 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({ onNavigate
                         : ''
                     }`}>
 
-                    {/* Corner Hairline Brackets (Subtle) */}
-                    
-
                     <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 items-start">
-                      {/* Left: Clean Square Emblem */}
                       <div className={`relative z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-[2px] border ${isCardActive ? theme.emblemBorder : 'border-light-border dark:border-dark-border'} bg-light-surface dark:bg-dark-surface-raised ${theme.emblemShadow} flex items-center justify-center overflow-hidden shrink-0 mx-auto sm:mx-0 transition-shadow duration-300`}>
                         {exp.logoUrl ? (
                           <img
@@ -500,9 +463,7 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({ onNavigate
                         )}
                       </div>
 
-                      {/* Right: Role Header & Progressive Disclosure Body */}
                       <div className="flex-1 min-w-0 w-full pr-0 sm:pr-8">
-                        {/* Metadata Strip: Dates + High-Contrast Active/Completed Pill */}
                         <CardMetaStrip
                           index={idx + 1}
                           startDate={exp.startDate}
@@ -518,7 +479,6 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({ onNavigate
                           }}
                         />
 
-                        {/* Title & Company */}
                         <h3 className="font-serif text-2xl sm:text-3xl font-normal text-light-ink dark:text-dark-ink group-hover:text-terracotta dark:group-hover:text-ochre transition-colors leading-snug tracking-tight">
                           {exp.title}
                         </h3>
@@ -536,14 +496,12 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({ onNavigate
                           )}
                         </div>
 
-                        {/* High-Level Narrative Overview */}
                         {overviewText && (
                           <p className="font-sans text-sm sm:text-base text-light-ink dark:text-dark-ink leading-relaxed font-normal mt-3.5 max-w-2xl">
                             {overviewText}
                           </p>
                         )}
 
-                        {/* Inspect / Collapse Button */}
                         {bullets.length > 0 && (
                           <div className="pt-3.5">
                             <button
@@ -565,10 +523,8 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({ onNavigate
                           </div>
                         )}
 
-                        {/* Expanded Progressive Disclosure Drawer */}
                         {isExpanded && (
                           <div className="mt-4 pt-4 border-t border-light-border/60 dark:border-[#3A3D44]/60 space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
-                            {/* Engineering Impact Bullets */}
                             {bullets.length > 0 && (
                               <div>
                                 <div className="text-sm font-serif font-semibold text-light-ink dark:text-dark-ink mb-2.5 flex items-center gap-2">
@@ -593,7 +549,6 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({ onNavigate
                               </div>
                             )}
 
-                            {/* Tech Stack & Core Technologies */}
                             {exp.tags && exp.tags.length > 0 && (
                               <div className="pt-2">
                                 <div className="text-xs font-mono uppercase tracking-wider text-light-ink-muted dark:text-dark-ink-muted font-semibold mb-2.5">

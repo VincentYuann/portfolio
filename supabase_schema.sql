@@ -1,11 +1,3 @@
--- ==============================================================================
--- Portfolio Supabase Database Schema, Grants, & RLS Security Policies
--- Execute this entire script in your Supabase SQL Editor:
--- Dashboard > SQL Editor > New query > Paste & Run
--- ==============================================================================
-
--- 1. Helper function: verifies whether the calling JWT belongs to the admin owner
--- Supports email authentication and GitHub OAuth logins (even with private email)
 CREATE OR REPLACE FUNCTION public.is_admin()
 RETURNS BOOLEAN
 LANGUAGE sql
@@ -24,20 +16,12 @@ $$;
 
 GRANT EXECUTE ON FUNCTION public.is_admin() TO authenticated, anon;
 
--- ==============================================================================
--- 2. Cleanup Legacy / Unused Tables
--- ==============================================================================
 DROP TABLE IF EXISTS public.profile_info CASCADE;
 DROP TABLE IF EXISTS public.admin_users CASCADE;
 DROP TABLE IF EXISTS public.categories CASCADE;
 DROP TABLE IF EXISTS public.project_categories CASCADE;
 DROP TABLE IF EXISTS public.contact_messages CASCADE;
 
--- ==============================================================================
--- 3. Tables & Schema Definitions
--- ==============================================================================
-
--- Profile Table (Intro / Hero / Seal Card / Contact Links)
 CREATE TABLE IF NOT EXISTS public.profile (
   id INT PRIMARY KEY DEFAULT 1,
   name TEXT DEFAULT 'Vincent Yuan',
@@ -182,7 +166,6 @@ CREATE TABLE IF NOT EXISTS public.profile (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- Ensure hanko_card, origin_story, and hobbies columns exist on existing profile tables
 ALTER TABLE public.profile ADD COLUMN IF NOT EXISTS hanko_card JSONB;
 ALTER TABLE public.profile ADD COLUMN IF NOT EXISTS origin_story JSONB;
 ALTER TABLE public.profile ADD COLUMN IF NOT EXISTS hobbies JSONB;
@@ -194,14 +177,10 @@ ALTER TABLE public.profile ADD COLUMN IF NOT EXISTS about_image_url TEXT DEFAULT
 ALTER TABLE public.profile ADD COLUMN IF NOT EXISTS about_menu JSONB DEFAULT '[]'::jsonb;
 ALTER TABLE public.profile ADD COLUMN IF NOT EXISTS about_description TEXT DEFAULT 'Education, engineering background, and future aspirations.';
 
--- Seed initial profile row
 INSERT INTO public.profile (id, name, email)
 VALUES (1, 'Vincent Yuan', 'vincentyuan1020@gmail.com')
 ON CONFLICT (id) DO NOTHING;
 
--- (Philosophy pillars retired and migrated to public.profile.about_menu)
-
--- Experience Table (Career Trajectory & Milestones)
 CREATE TABLE IF NOT EXISTS public.experience (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   title TEXT NOT NULL,
@@ -222,7 +201,6 @@ CREATE TABLE IF NOT EXISTS public.experience (
   CONSTRAINT experience_title_company_unique UNIQUE (title, company)
 );
 
--- Projects Table (Works & Systems Architecture Archive)
 CREATE TABLE IF NOT EXISTS public.projects (
   title TEXT PRIMARY KEY,
   id TEXT,
@@ -248,7 +226,6 @@ CREATE TABLE IF NOT EXISTS public.projects (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- Resume LaTeX Table
 CREATE TABLE IF NOT EXISTS public.resume_latex (
   id INT PRIMARY KEY DEFAULT 1,
   latex TEXT NOT NULL DEFAULT '',
@@ -265,11 +242,8 @@ INSERT INTO public.resume_latex (id, latex, content)
 VALUES (1, '% Vincent Yuan Resume LaTeX Source', '% Vincent Yuan Resume LaTeX Source')
 ON CONFLICT (id) DO NOTHING;
 
--- Contact Messages Cleanup (Replaced by Resend + Supabase Edge Function 'send-contact-email')
--- Contact messages are no longer saved to the database.
 DROP TABLE IF EXISTS public.contact_messages CASCADE;
 
--- Contact Rate Limits (Maintained securely by Edge Function via service_role to prevent email flooding)
 CREATE TABLE IF NOT EXISTS public.contact_rate_limits (
   ip TEXT PRIMARY KEY,
   count INT NOT NULL DEFAULT 1,
@@ -278,11 +252,6 @@ CREATE TABLE IF NOT EXISTS public.contact_rate_limits (
 );
 
 ALTER TABLE public.contact_rate_limits ENABLE ROW LEVEL SECURITY;
--- No public RLS policies: only service_role (Edge Function) can access this table.
-
--- ==============================================================================
--- 4. Schema Upgrades for Existing Databases (Idempotent ALTERS)
--- ==============================================================================
 
 ALTER TABLE public.projects 
   ADD COLUMN IF NOT EXISTS start_date TEXT DEFAULT '',
@@ -293,7 +262,6 @@ ALTER TABLE public.projects
   ADD COLUMN IF NOT EXISTS is_featured BOOLEAN DEFAULT false,
   ADD COLUMN IF NOT EXISTS bullets TEXT[] DEFAULT ARRAY[]::TEXT[];
 
--- Drop NOT NULL constraints and redundant unique constraints that can trigger save failures
 ALTER TABLE public.projects ALTER COLUMN category DROP NOT NULL;
 ALTER TABLE public.projects ALTER COLUMN category SET DEFAULT '';
 ALTER TABLE public.projects ALTER COLUMN subtitle DROP NOT NULL;
@@ -320,12 +288,6 @@ ALTER TABLE public.experience ALTER COLUMN company SET DEFAULT '';
 ALTER TABLE public.experience DROP CONSTRAINT IF EXISTS experience_title_company_key;
 ALTER TABLE public.experience DROP CONSTRAINT IF EXISTS experience_title_company_unique;
 
-
-
--- ==============================================================================
--- 5. Grants: Expose Tables & Routines to PostgREST Data API
--- ==============================================================================
-
 GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
 GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated, service_role;
 GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role;
@@ -335,26 +297,16 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authentic
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authenticated, service_role;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON ROUTINES TO anon, authenticated, service_role;
 
--- ==============================================================================
--- 6. Enable Row Level Security (RLS) on all tables
--- ==============================================================================
-
 ALTER TABLE public.profile ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.experience ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.projects ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.resume_latex ENABLE ROW LEVEL SECURITY;
 
--- ==============================================================================
--- 7. Policies: Public Read Access (All Visitors Can ONLY View)
--- ==============================================================================
-
 DROP POLICY IF EXISTS "Allow public read on profile" ON public.profile;
 CREATE POLICY "Allow public read on profile"
   ON public.profile FOR SELECT
   USING (true);
-
-
 
 DROP POLICY IF EXISTS "Allow public read on experience" ON public.experience;
 CREATE POLICY "Allow public read on experience"
@@ -371,10 +323,6 @@ CREATE POLICY "Allow public read on resume_latex"
   ON public.resume_latex FOR SELECT
   USING (true);
 
--- ==============================================================================
--- 8. Policies: Strict Admin Write Access (ONLY Vincent Yuan Can Edit)
--- ==============================================================================
-
 DROP POLICY IF EXISTS "Allow authenticated admin full access on profile" ON public.profile;
 DROP POLICY IF EXISTS "Allow only admin to write profile" ON public.profile;
 CREATE POLICY "Allow only admin to write profile"
@@ -382,8 +330,6 @@ CREATE POLICY "Allow only admin to write profile"
   TO authenticated
   USING (public.is_admin())
   WITH CHECK (public.is_admin());
-
-
 
 DROP POLICY IF EXISTS "Allow authenticated admin full access on experience" ON public.experience;
 DROP POLICY IF EXISTS "Allow only admin to write experience" ON public.experience;
@@ -409,10 +355,6 @@ CREATE POLICY "Allow only admin to write resume_latex"
   USING (public.is_admin())
   WITH CHECK (public.is_admin());
 
--- ==============================================================================
--- 9. Storage Security Policies for 'portfolio-assets' Bucket
--- ==============================================================================
-
 DROP POLICY IF EXISTS "Allow public read on portfolio-assets" ON storage.objects;
 CREATE POLICY "Allow public read on portfolio-assets"
   ON storage.objects FOR SELECT
@@ -436,9 +378,5 @@ CREATE POLICY "Allow only admin to delete portfolio-assets"
   ON storage.objects FOR DELETE
   TO authenticated
   USING (bucket_id = 'portfolio-assets' AND public.is_admin());
-
--- ==============================================================================
--- 10. Force PostgREST to Immediately Reload Schema Cache
--- ==============================================================================
 
 NOTIFY pgrst, 'reload schema';

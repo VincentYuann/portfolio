@@ -16,57 +16,65 @@ export interface VerticalMarginWidgetProps {
   fixed?: boolean;
 }
 
+interface MarginPreset {
+  motto: string;
+  submotto: string;
+  coordinate: string;
+  pulseColor: MarginPulseColor;
+  stampChar: string;
+}
+
 export const MARGIN_PRESETS = {
   maWabi: {
     motto: '空間の美学',
     submotto: 'MA & WABI',
     coordinate: "35°41'N · 139°46'E",
-    pulseColor: 'terracotta' as MarginPulseColor,
+    pulseColor: 'terracotta',
     stampChar: '原',
   },
   craftSpec: {
     motto: '職人の規矩',
     submotto: 'CRAFT SPEC',
     coordinate: 'KYOTO · HEIAN ARCHIVE',
-    pulseColor: 'bamboo' as MarginPulseColor,
+    pulseColor: 'bamboo',
     stampChar: '寂',
   },
   seiJaku: {
     motto: '沈黙と静寂',
     submotto: 'SEI & JAKU',
     coordinate: "35°00'N · 135°46'E",
-    pulseColor: 'ochre' as MarginPulseColor,
+    pulseColor: 'ochre',
     stampChar: '侘',
   },
   inkHarmony: {
     motto: '余白の調和',
     submotto: 'HARMONY',
     coordinate: 'TOKYO ARCHIVE',
-    pulseColor: 'terracotta' as MarginPulseColor,
+    pulseColor: 'terracotta',
     stampChar: '墨',
   },
   shokuninCraft: {
     motto: '匠の精緻',
     submotto: 'SHOKUNIN',
     coordinate: "WATERLOO · 43°28'N",
-    pulseColor: 'bamboo' as MarginPulseColor,
+    pulseColor: 'bamboo',
     stampChar: '匠',
   },
   akariSimplicity: {
     motto: '簡素の極み',
     submotto: 'SIMPLICITY',
     coordinate: 'AKARI STUDIO',
-    pulseColor: 'ochre' as MarginPulseColor,
+    pulseColor: 'ochre',
     stampChar: '明',
   },
   codeSoul: {
     motto: 'コードの魂',
     submotto: 'DIGITAL CRAFT',
     coordinate: 'SYSTEMS ARCHIVE',
-    pulseColor: 'terracotta' as MarginPulseColor,
+    pulseColor: 'terracotta',
     stampChar: '道',
   },
-};
+} satisfies Record<string, MarginPreset>;
 
 export const VerticalMarginWidget: React.FC<VerticalMarginWidgetProps> = ({
   side = 'left',
@@ -111,7 +119,6 @@ export const VerticalMarginWidget: React.FC<VerticalMarginWidgetProps> = ({
     >
       {type === 'minimal' ? (
         <>
-          {/* Minimalist vertical line with Hanko seal box at bottom */}
           <div className="w-[1.5px] h-28 sm:h-36 bg-gradient-to-b from-transparent via-[#CDB38B] to-terracotta/70 dark:to-ochre/70" />
           <div className="w-5 h-5 border border-terracotta dark:border-ochre bg-light-surface dark:bg-dark-surface rounded-xs flex items-center justify-center font-serif text-2xs text-terracotta dark:text-ochre shadow-2xs">
             {stampChar}
@@ -119,26 +126,20 @@ export const VerticalMarginWidget: React.FC<VerticalMarginWidgetProps> = ({
         </>
       ) : type === 'calligraphy' ? (
         <>
-          {/* Top Hairline */}
           <div className={`w-px h-16 ${topHairlineGradient}`} />
-          {/* Vertical Text */}
           {motto && (
             <div className="writing-vertical-rl font-mono text-2xs tracking-[0.28em] uppercase opacity-90">
               {motto} {submotto && `// ${submotto}`}
             </div>
           )}
-          {/* Center Pulse Dot */}
           <div className={`w-2 h-2 rounded-full ${pulseDotClass}`} />
-          {/* Bottom Hairline */}
           <div className={`w-px h-16 ${bottomHairlineGradient}`} />
-          {/* Stamp Box */}
           <div className="w-5 h-5 border border-terracotta dark:border-ochre bg-light-surface dark:bg-dark-surface rounded-xs flex items-center justify-center font-serif text-2xs text-terracotta dark:text-ochre shadow-2xs">
             {stampChar}
           </div>
         </>
       ) : (
         <>
-          {/* Full Japanese Architectural Margin Accent */}
           <div className={`w-[1.5px] h-20 ${topHairlineGradient}`} />
           {motto && (
             <div className="writing-vertical-rl font-mono text-2xs tracking-[0.3em] uppercase opacity-90">

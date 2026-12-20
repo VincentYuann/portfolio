@@ -24,7 +24,6 @@ export const BambooArt: React.FC<BambooArtProps> = ({
         xmlns="http://www.w3.org/2000/svg"
         className="w-full h-full text-light-ink dark:text-dark-ink transition-colors duration-300"
       >
-        {/* Bamboo Stalk Segment 1 (Base) */}
         <path
           d="M 95,260 C 96,230 97,200 99,170"
           stroke="currentColor"
@@ -32,7 +31,6 @@ export const BambooArt: React.FC<BambooArtProps> = ({
           strokeLinecap="round"
           opacity="0.85"
         />
-        {/* Node Joint 1 with Cinnabar / Vermilion Accent */}
         <path
           d="M 92,171 C 100,167 109,167 115,172"
           stroke="#C83C23"
@@ -40,7 +38,6 @@ export const BambooArt: React.FC<BambooArtProps> = ({
           strokeLinecap="round"
         />
 
-        {/* Bamboo Stalk Segment 2 (Middle) */}
         <path
           d="M 100,168 C 102,132 104,98 107,65"
           stroke="currentColor"
@@ -48,7 +45,6 @@ export const BambooArt: React.FC<BambooArtProps> = ({
           strokeLinecap="round"
           opacity="0.85"
         />
-        {/* Node Joint 2 with Gold / Amber Accent */}
         <path
           d="M 99,66 C 107,63 115,63 122,67"
           stroke="#D49B6A"
@@ -56,7 +52,6 @@ export const BambooArt: React.FC<BambooArtProps> = ({
           strokeLinecap="round"
         />
 
-        {/* Bamboo Stalk Segment 3 (Crown) */}
         <path
           d="M 108,63 C 110,38 112,20 115,6"
           stroke="currentColor"
@@ -65,7 +60,6 @@ export const BambooArt: React.FC<BambooArtProps> = ({
           opacity="0.8"
         />
 
-        {/* Branching Shoots */}
         <path
           d="M 102,169 C 74,152 50,137 32,124"
           stroke="currentColor"
@@ -88,7 +82,6 @@ export const BambooArt: React.FC<BambooArtProps> = ({
           opacity="0.75"
         />
 
-        {/* Calligraphic Bamboo Leaf Clusters (Classic 个字 & 介字 Brush Groupings) */}
         <path
           d="M 46,24 C 28,18 8,24 0,32 C 16,32 34,28 46,24 Z"
           fill="currentColor"
@@ -119,7 +112,6 @@ export const BambooArt: React.FC<BambooArtProps> = ({
         <path d="M 115,6 C 101,-6 84,-8 67,-4 C 86,2 103,6 115,6 Z" fill="currentColor" opacity="0.75" />
         <path d="M 109,65 C 130,58 155,62 172,70 C 153,71 130,68 109,65 Z" fill="currentColor" opacity="0.85" />
 
-        {/* Falling Bamboo Leaf (Mono no aware / 物の哀れ) */}
         <path d="M 180,210 C 195,217 210,215 218,208 C 210,206 195,206 180,210 Z" fill="#C83C23" opacity="0.8" />
         <circle cx="188" cy="228" r="1.5" fill="#D49B6A" opacity="0.75" />
         <circle cx="204" cy="192" r="1.2" fill="currentColor" opacity="0.6" />

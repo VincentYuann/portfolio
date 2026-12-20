@@ -12,7 +12,6 @@ export const MarginBambooFlanks: React.FC<MarginBambooFlanksProps> = ({
 }) => {
   return (
     <div className={`pointer-events-none absolute inset-0 z-0 overflow-hidden select-none ${className}`}>
-      {/* Left Margin Flank Bamboo */}
       <div className="absolute -left-6 xl:left-2 bottom-12 top-24 w-32 xl:w-48 pointer-events-none z-0 hidden lg:block">
         <img
           src={imageSrc}
@@ -27,7 +26,6 @@ export const MarginBambooFlanks: React.FC<MarginBambooFlanksProps> = ({
         />
       </div>
 
-      {/* Right Margin Flank Bamboo */}
       <div className="absolute -right-6 xl:right-2 bottom-12 top-24 w-32 xl:w-48 pointer-events-none z-0 hidden lg:block">
         <img
           src={imageSrc}
@@ -42,7 +40,6 @@ export const MarginBambooFlanks: React.FC<MarginBambooFlanksProps> = ({
         />
       </div>
 
-      {/* Top and Bottom Ambient Canvas Fades */}
       <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-light-canvas via-light-canvas/70 to-transparent dark:from-dark-canvas dark:via-dark-canvas/70 z-10 pointer-events-none" />
       <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-light-canvas via-light-canvas/70 to-transparent dark:from-dark-canvas dark:via-dark-canvas/70 z-10 pointer-events-none" />
     </div>

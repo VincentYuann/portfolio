@@ -1,7 +1,3 @@
-// Supabase Edge Function: send-contact-email
-// Handles secure portfolio contact form submissions via Resend API
-// Protects against abuse via Honeypot trap and IP-based rate limiting
-
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 interface ContactRequestBody {
@@ -18,7 +14,6 @@ const corsHeaders = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
-// Escapes special HTML characters to prevent XSS / HTML injection in webmail clients
 function escapeHtml(text: string): string {
   return text
     .replace(/&/g, '&amp;')
@@ -28,16 +23,10 @@ function escapeHtml(text: string): string {
     .replace(/'/g, '&#039;');
 }
 
-// Strips carriage returns and newlines to prevent email header / CRLF injection
 function sanitizeHeader(text: string): string {
   return text.replace(/[\r\n\t]/g, ' ').trim();
 }
 
-/**
- * Checks and updates rate limits using the contact_rate_limits table in Supabase.
- * Enforces a maximum of 5 contact submissions per 1-hour window per client IP.
- * Fails open (allows request) if DB check encounters an unexpected error.
- */
 async function checkRateLimit(clientIp: string): Promise<{ allowed: boolean; retryAfterMinutes?: number }> {
   if (!clientIp || clientIp === 'unknown' || clientIp === 'localhost' || clientIp === '127.0.0.1') {
     return { allowed: true };
@@ -52,8 +41,8 @@ async function checkRateLimit(clientIp: string): Promise<{ allowed: boolean; ret
 
   const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
   const now = new Date();
-  const WINDOW_MS = 60 * 60 * 1000; // 1-hour sliding window
-  const MAX_REQUESTS = 5; // Max 5 messages per hour per IP
+  const WINDOW_MS = 60 * 60 * 1000;
+  const MAX_REQUESTS = 5;
 
   try {
     const { data, error } = await supabaseAdmin
@@ -68,7 +57,6 @@ async function checkRateLimit(clientIp: string): Promise<{ allowed: boolean; ret
     }
 
     if (!data) {
-      // First request from this IP
       await supabaseAdmin.from('contact_rate_limits').insert({
         ip: clientIp,
         count: 1,
@@ -82,7 +70,6 @@ async function checkRateLimit(clientIp: string): Promise<{ allowed: boolean; ret
     const elapsed = now.getTime() - windowStart;
 
     if (elapsed > WINDOW_MS) {
-      // Window expired; reset window and count
       await supabaseAdmin
         .from('contact_rate_limits')
         .update({
@@ -100,7 +87,6 @@ async function checkRateLimit(clientIp: string): Promise<{ allowed: boolean; ret
       return { allowed: false, retryAfterMinutes };
     }
 
-    // Increment count
     await supabaseAdmin
       .from('contact_rate_limits')
       .update({
@@ -117,7 +103,6 @@ async function checkRateLimit(clientIp: string): Promise<{ allowed: boolean; ret
 }
 
 Deno.serve(async (req: Request) => {
-  // 1. Handle CORS preflight
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
@@ -150,8 +135,6 @@ Deno.serve(async (req: Request) => {
     const body: ContactRequestBody = await req.json().catch(() => ({}));
     const { name, email, topic, message, honeypot } = body;
 
-    // 2. Bot mitigation: Honeypot check
-    // If the hidden honeypot field is filled, silently succeed without sending
     if (honeypot && honeypot.trim().length > 0) {
       console.warn('Bot detected via honeypot trap. Silently discarding.');
       return new Response(
@@ -163,7 +146,6 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    // 3. Strict Payload Validation
     const trimmedName = (name || '').trim();
     const trimmedEmail = (email || '').trim();
     const trimmedMessage = (message || '').trim();
@@ -200,7 +182,6 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    // 4. IP-Based Rate Limiting Check
     const clientIp =
       req.headers.get('x-forwarded-for')?.split(',')[0].trim() ||
       req.headers.get('cf-connecting-ip') ||
@@ -220,7 +201,6 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    // 5. Sanitize inputs
     const cleanName = sanitizeHeader(trimmedName);
     const cleanTopic = sanitizeHeader(rawTopic.slice(0, 100));
     const safeName = escapeHtml(cleanName);
@@ -230,7 +210,6 @@ Deno.serve(async (req: Request) => {
 
     const formattedTime = new Date().toUTCString();
 
-    // 6. Construct HTML and Text Email Templates
     const emailSubject = `[Portfolio] ${cleanTopic} from ${cleanName}`;
 
     const emailHtml = `
@@ -317,7 +296,6 @@ ${trimmedMessage}
 Reply directly to this email to respond to ${cleanName} (${trimmedEmail}).
 `;
 
-    // 7. Send email via Resend REST API
     const resendResponse = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {

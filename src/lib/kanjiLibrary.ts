@@ -7,7 +7,6 @@ export interface KanjiPreset {
 }
 
 export const KANJI_PRESETS: KanjiPreset[] = [
-  // Philosophy & Zen
   {
     char: '間',
     romaji: 'Ma',
@@ -65,7 +64,6 @@ export const KANJI_PRESETS: KanjiPreset[] = [
     conceptDescription: 'The lifelong pursuit of mastery, method, and principled craftsmanship.',
   },
 
-  // Elements & Nature
   {
     char: '木',
     romaji: 'Ki / Moku',
@@ -123,7 +121,6 @@ export const KANJI_PRESETS: KanjiPreset[] = [
     conceptDescription: 'Telemetry reflection, system introspectability, and clear logging.',
   },
 
-  // Engineering & Craft
   {
     char: '匠',
     romaji: 'Takumi',
@@ -174,7 +171,6 @@ export const KANJI_PRESETS: KanjiPreset[] = [
     conceptDescription: 'Defensive architecture, zero-trust boundaries, and fault tolerance.',
   },
 
-  // Origin & Architecture
   {
     char: '零',
     romaji: 'Rei / Zero',
@@ -218,7 +214,6 @@ export const KANJI_PRESETS: KanjiPreset[] = [
     conceptDescription: 'The central nucleus that powers compute, memory, and orchestration.',
   },
 
-  // Dynamic & Motion
   {
     char: '龍',
     romaji: 'Ryū',
@@ -262,7 +257,6 @@ export const KANJI_PRESETS: KanjiPreset[] = [
     conceptDescription: 'Silent background workers, headless services, and stealth operations.',
   },
 
-  // Intelligence & Light
   {
     char: '智',
     romaji: 'Chi',
@@ -307,9 +301,6 @@ export const KANJI_PRESETS: KanjiPreset[] = [
   },
 ];
 
-/**
- * Finds the preset details for any given kanji character string.
- */
 export function getKanjiPreset(char: string): KanjiPreset | undefined {
   if (!char) return undefined;
   const trimmed = char.trim();

@@ -3,7 +3,6 @@ import react from '@vitejs/plugin-react';
 import { visualizer } from 'rollup-plugin-visualizer';
 import path from 'path';
 
-// https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
@@ -58,7 +57,6 @@ export default defineConfig(({ mode }) => ({
         manualChunks(id) {
           if (!id.includes('node_modules')) return;
 
-          // 1. Specific libraries with "react" in package name must be evaluated first
           if (id.includes('yet-another-react-lightbox')) {
             return 'vendor-lightbox';
           }
@@ -68,7 +66,6 @@ export default defineConfig(({ mode }) => ({
           if (id.includes('@icons-pack/react-simple-icons')) {
             return 'vendor-simple-icons';
           }
-          // Lightweight UI styling utilities needed for button and core styling
           if (
             id.includes('class-variance-authority') ||
             id.includes('tailwind-merge') ||
@@ -91,7 +88,6 @@ export default defineConfig(({ mode }) => ({
             return 'vendor-markdown';
           }
 
-          // 2. Core React framework & scheduler runtime
           if (
             id.includes('/node_modules/react/') ||
             id.includes('/node_modules/react-dom/') ||

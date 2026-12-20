@@ -21,7 +21,6 @@ export const HankoStamp: React.FC<HankoStampProps> = ({
         xmlns="http://www.w3.org/2000/svg"
         className="w-full h-full drop-shadow-sm"
       >
-        {/* Outer stamp border */}
         <rect
           x="20"
           y="20"
@@ -34,7 +33,6 @@ export const HankoStamp: React.FC<HankoStampProps> = ({
           strokeWidth="13"
           strokeLinecap="round"
         />
-        {/* Inner fine hairline border */}
         <rect
           x="34"
           y="34"
@@ -47,7 +45,6 @@ export const HankoStamp: React.FC<HankoStampProps> = ({
           strokeWidth="2.5"
           opacity="0.65"
         />
-        {/* Traditional Kanji Character rendered in bold seal-script aesthetic */}
         {len <= 1 ? (
           <text
             x="100"
@@ -122,7 +119,6 @@ export const HankoStamp: React.FC<HankoStampProps> = ({
             </text>
           </>
         ) : (
-          /* 4 characters: 2x2 seal grid */
           <>
             <text
               x="72"
@@ -170,7 +166,6 @@ export const HankoStamp: React.FC<HankoStampProps> = ({
             </text>
           </>
         )}
-        {/* Seal authentication dot */}
         <circle cx="152" cy="48" r="4.5" fill="currentColor" />
       </svg>
     </div>

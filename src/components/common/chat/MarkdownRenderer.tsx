@@ -95,7 +95,9 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = memo(({ content
               </a>
             );
           },
-          code({ inline, className, children }: any) {
+          code(props) {
+            const { className, children } = props;
+            const inline = 'inline' in props && Boolean(props.inline);
             if (inline) {
               return (
                 <code className="font-mono text-2xs px-1.5 py-0.5 rounded-[2px] bg-terracotta/10 dark:bg-ochre/10 text-terracotta dark:text-ochre border border-terracotta/20 dark:border-ochre/20 select-text">

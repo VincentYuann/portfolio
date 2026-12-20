@@ -16,11 +16,6 @@ export interface CardMetaStripProps {
   size?: 'sm' | 'md';
 }
 
-/**
- * Universal Card Metadata Ribbon
- * Centralizes the index sequence badge (#01), category pill, date range,
- * and dynamic active/completed status badge across all card types in the portfolio.
- */
 export const CardMetaStrip: React.FC<CardMetaStripProps> = ({
   index,
   startDate,
@@ -55,7 +50,6 @@ export const CardMetaStrip: React.FC<CardMetaStripProps> = ({
         isSm ? 'text-2xs mb-2' : 'text-xs mb-2.5'
       } ${className}`}
     >
-      {/* Universal Sequence Index Badge */}
       {formattedIndex && (
         <span className={`inline-flex items-center rounded-[2px] font-mono font-semibold bg-light-surface-raised dark:bg-dark-surface border border-light-border dark:border-dark-border text-light-ink dark:text-dark-ink shrink-0 ${
           isSm ? 'text-2xs px-1.5 py-0.5' : 'text-xs px-2 py-0.5'
@@ -64,7 +58,6 @@ export const CardMetaStrip: React.FC<CardMetaStripProps> = ({
         </span>
       )}
 
-      {/* Optional Category Pill */}
       {category && (
         <span
           className={`inline-flex items-center px-2 py-0.5 rounded-[2px] text-2xs font-mono uppercase tracking-wider border font-medium ${categoryStyle}`}
@@ -73,7 +66,6 @@ export const CardMetaStrip: React.FC<CardMetaStripProps> = ({
         </span>
       )}
 
-      {/* Date Range with Standardized Calendar Icon */}
       {dateText && (
         <span
           className={`inline-flex items-center gap-1.5 font-medium tracking-wider uppercase ${
@@ -85,7 +77,6 @@ export const CardMetaStrip: React.FC<CardMetaStripProps> = ({
         </span>
       )}
 
-      {/* Standardized Themed Status Badge */}
       {isActive !== undefined && (
         <StatusBadge
           isActive={isActive}

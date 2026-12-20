@@ -27,7 +27,6 @@ export const Header: React.FC<HeaderProps> = ({
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
 
-  // Zero-listener scroll elevation using an IntersectionObserver on a top sentinel
   useEffect(() => {
     let sentinel = document.getElementById('scroll-sentinel');
     let created = false;
@@ -47,7 +46,7 @@ export const Header: React.FC<HeaderProps> = ({
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        setScrolled(!entry.isIntersecting);
+        if (entry) setScrolled(!entry.isIntersecting);
       },
       { threshold: 0 }
     );
@@ -61,7 +60,6 @@ export const Header: React.FC<HeaderProps> = ({
     };
   }, []);
 
-  // Buttery-smooth active section tracking & scroll elevation
   useEffect(() => {
     if (currentView !== 'home') return;
 
@@ -69,19 +67,16 @@ export const Header: React.FC<HeaderProps> = ({
     let ticking = false;
 
     const updateActiveSection = () => {
-      // Update scrolled elevation state synchronously
       setScrolled((prev) => {
         const next = window.scrollY > 20;
         return prev !== next ? next : prev;
       });
 
-      // 1. Top of page: always Home
       if (window.scrollY < 120) {
         setActiveSection((prev) => (prev !== 'home' ? 'home' : prev));
         return;
       }
 
-      // 2. Near page bottom: always Contact
       const scrollHeight = document.documentElement.scrollHeight;
       const clientHeight = window.innerHeight;
       if (window.scrollY + clientHeight >= scrollHeight - 70) {
@@ -89,7 +84,6 @@ export const Header: React.FC<HeaderProps> = ({
         return;
       }
 
-      // 3. Focal line at 160px from viewport top (accounting for 80px header)
       const focalY = 160;
       let matchedSection: string | null = null;
       let closestSection: string | null = null;
@@ -100,13 +94,11 @@ export const Header: React.FC<HeaderProps> = ({
         if (!el) continue;
 
         const rect = el.getBoundingClientRect();
-        // Section encompasses the focal line
         if (rect.top <= focalY && rect.bottom > focalY) {
           matchedSection = id;
           break;
         }
 
-        // Keep track of the closest section boundary to the focal line
         const distance = Math.min(Math.abs(rect.top - focalY), Math.abs(rect.bottom - focalY));
         if (distance < closestDistance) {
           closestDistance = distance;
@@ -130,7 +122,6 @@ export const Header: React.FC<HeaderProps> = ({
       }
     };
 
-    // Initial evaluation & delayed retries to catch lazily loaded sections
     updateActiveSection();
     const t1 = setTimeout(updateActiveSection, 150);
     const t2 = setTimeout(updateActiveSection, 500);
@@ -148,7 +139,6 @@ export const Header: React.FC<HeaderProps> = ({
     };
   }, [currentView]);
 
-  // Close mobile drawer on resize to desktop (lg: 1024px)
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 1024) {
@@ -194,7 +184,6 @@ export const Header: React.FC<HeaderProps> = ({
       }`}
     >
       <div className="h-20 w-full max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-6 xl:px-8 flex items-center justify-between gap-2.5 sm:gap-3.5">
-        {/* Left: Brand / Hanko Stamp (Enlarged) */}
         <div className="flex items-center gap-3 shrink-0">
           <a
             href="#home"
@@ -213,7 +202,6 @@ export const Header: React.FC<HeaderProps> = ({
           </a>
         </div>
 
-        {/* Center: Desktop Navigation with Fluid Spacing & Symmetrical Breathing Room (>= lg / 1024px) */}
         <nav className="hidden lg:flex items-center justify-center gap-2 xl:gap-4 2xl:gap-7 flex-1 mx-auto px-1 xl:px-2">
           {navItems.map((item) => {
             const isActive =
@@ -252,9 +240,7 @@ export const Header: React.FC<HeaderProps> = ({
           })}
         </nav>
 
-        {/* Right side cluster: neatly aligned with zero overlap across all breakpoints */}
         <div className="flex items-center gap-1.5 sm:gap-2 xl:gap-2.5 shrink-0">
-          {/* Theme Switcher: Flat 2-segment track without nested card elevations */}
           <div className="flex items-center p-0.5 rounded-[3px] bg-light-ink/[0.04] dark:bg-white/[0.05] border border-light-border/40 dark:border-dark-border/40 text-xs select-none shrink-0 min-h-[40px]">
             <button
               onClick={() => setTheme('day')}
@@ -284,7 +270,6 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           </div>
 
-          {/* Visual System / Art Button */}
           <button
             onClick={() => onNavigate?.('visual-system')}
             className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-[3px] font-sans font-semibold text-xs xl:text-[13px] tracking-wider transition-all duration-200 cursor-pointer shrink-0 min-h-[40px] group/art ${
@@ -299,7 +284,6 @@ export const Header: React.FC<HeaderProps> = ({
             <span className="hidden xl:inline">ART</span>
           </button>
 
-          {/* Desktop Action Cluster: Admin controls with clean icon on lg, icon + label on xl */}
           {isAdmin ? (
             <div className="hidden lg:flex items-center gap-1.5 xl:gap-2 shrink-0">
               <button
@@ -358,7 +342,6 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           )}
 
-          {/* ── Bordered 三 Menu Button: Exclusively on Mobile and Tablet (< lg) ── */}
           <div className="relative lg:hidden">
             <button
               onClick={() => setMobileDrawerOpen((prev) => !prev)}
@@ -380,7 +363,6 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* ── Tablet & Mobile Navigation Drawer (Active on < lg screens) ── */}
       {mobileDrawerOpen && (
         <div className="lg:hidden px-6 py-5 bg-light-surface dark:bg-dark-surface border-b border-light-border dark:border-dark-border shadow-xl animate-in slide-in-from-top-2 duration-200">
           <div className="flex flex-col space-y-1">
@@ -418,7 +400,6 @@ export const Header: React.FC<HeaderProps> = ({
               );
             })}
 
-            {/* Mobile Drawer Design & Settings Link */}
             <div className="pt-2 pb-1 border-t border-light-border/60 dark:border-dark-border/60">
               <button
                 onClick={() => {
@@ -439,7 +420,6 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             </div>
 
-            {/* Bottom Actions inside Drawer */}
             <div className="pt-3 mt-2 border-t border-light-border dark:border-dark-border space-y-2">
               <a
                 href="#contact"

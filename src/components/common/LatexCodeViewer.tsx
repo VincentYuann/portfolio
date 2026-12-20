@@ -7,11 +7,6 @@ export interface LatexCodeViewerProps {
   maxHeightClass?: string;
 }
 
-/**
- * Universal Syntax-Highlighted LaTeX Code Viewer
- * Centralized viewer component used across ResumePage and ResumeEditor.
- * High cohesion, zero external dependencies, robust line-by-line tokenization.
- */
 export const LatexCodeViewer: React.FC<LatexCodeViewerProps> = ({
   code,
   className = '',

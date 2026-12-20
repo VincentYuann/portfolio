@@ -27,7 +27,6 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({ onNavigate }) => {
 
   const allProjects = projects && projects.length > 0 ? projects : [];
 
-  // Extract unique categories for pill filter bar
   const categories: string[] = useMemo(() => {
     const rawCategories = allProjects
       .map((p) => p.category?.trim() || p.badge?.trim())
@@ -35,7 +34,6 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({ onNavigate }) => {
     return ['all', ...Array.from(new Set(rawCategories))];
   }, [allProjects]);
 
-  // Deep-linking: sync URL hash with selected project modal
   useEffect(() => {
     const handleHash = () => {
       const hash = window.location.hash;
@@ -89,23 +87,20 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({ onNavigate }) => {
     : -1;
 
   const handleNextProject = () => {
-    if (filteredProjects.length === 0) return;
-    const nextIdx = (currentIndex + 1) % filteredProjects.length;
-    openProject(filteredProjects[nextIdx]);
+    const nextProject = filteredProjects[(currentIndex + 1) % filteredProjects.length];
+    if (nextProject) openProject(nextProject);
   };
 
   const handlePrevProject = () => {
-    if (filteredProjects.length === 0) return;
-    const prevIdx = (currentIndex - 1 + filteredProjects.length) % filteredProjects.length;
-    openProject(filteredProjects[prevIdx]);
+    const prevProject =
+      filteredProjects[(currentIndex - 1 + filteredProjects.length) % filteredProjects.length];
+    if (prevProject) openProject(prevProject);
   };
 
   return (
     <div className="relative w-full min-h-screen overflow-x-clip">
-      {/* 16:9 Cedar Wood Ground & Dynamic Cresting Wave (Retains exact Projects Showcase identity) */}
-      
+
       <PageContainer className="pt-20 sm:pt-28 pb-16 sm:pb-20 relative z-10">
-        {/* Detail Modal (Loaded dynamically on-demand) */}
         {selectedProject && (
           <Suspense fallback={null}>
             <ProjectDetailModal
@@ -119,10 +114,8 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({ onNavigate }) => {
           </Suspense>
         )}
 
-        {/* Back navigation button */}
         <ReturnToPortfolio onNavigate={onNavigate} sectionId="featured-works" />
 
-        {/* Header Title Section */}
         <SubpageHeader
           archiveKicker="ARCHIVE //"
           categoryTag="SELECTED PORTFOLIO"
@@ -143,7 +136,6 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({ onNavigate }) => {
           }
         />
 
-        {/* Filter Pills */}
         {categories.length > 2 && (
           <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-8 scrollbar-none">
             {categories.map((cat) => (
@@ -163,7 +155,6 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({ onNavigate }) => {
           </div>
         )}
 
-        {/* Projects Grid: Compact Widgets */}
         {filteredProjects.length === 0 ? (
           <div className="p-16 text-center rounded-[3px] bg-light-surface-card dark:bg-dark-surface border border-light-border dark:border-dark-border">
             <Layers className="w-10 h-10 text-light-ink-subtle dark:text-dark-ink-subtle mx-auto mb-3" />
@@ -194,9 +185,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({ onNavigate }) => {
                 className="p-5 shadow-sm transition-colors duration-200 flex flex-col justify-between"
               >
 
-
                 <div>
-                  {/* Thumbnail Image Header */}
                   <div className="relative aspect-[16/9] w-full rounded-[2px] overflow-hidden mb-4 bg-light-surface-muted dark:bg-dark-surface-muted">
                     <img
                       src={project.image}
@@ -206,13 +195,11 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({ onNavigate }) => {
                       decoding="async"
                       onError={handleImageError()}
                     />
-                    {/* Subtle watermark stamp */}
                     <div className="absolute bottom-2 right-2 px-2 py-0.5 rounded-[2px] bg-black/40 backdrop-blur-xs text-xs font-serif text-white/90">
                       {project.kanji}
                     </div>
                   </div>
 
-                  {/* Unified Card Metadata Ribbon */}
                   <CardMetaStrip
                     index={idx + 1}
                     startDate={project.startDate}
@@ -231,7 +218,6 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({ onNavigate }) => {
                 </div>
 
                 <div>
-                  {/* Tech Tags */}
                   <div className="flex flex-wrap items-center gap-1.5 mb-4">
                     {project.tags.slice(0, 3).map((tag) => (
                       <TechTag key={tag} tag={tag} size="sm" />
@@ -243,7 +229,6 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({ onNavigate }) => {
                     )}
                   </div>
 
-                  {/* Card Action Foot */}
                   <div className="pt-3.5 border-t border-light-border/60 dark:border-dark-border/60 flex flex-wrap items-center justify-between gap-2.5 text-xs">
                     <button
                       type="button"

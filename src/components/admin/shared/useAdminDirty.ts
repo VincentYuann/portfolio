@@ -17,7 +17,6 @@ export function useAdminDirty(sectionName: string, onDiscard?: () => void, onSav
     );
   }, [sectionName]);
 
-  // Handle global discard event
   useEffect(() => {
     if (!onDiscard) return;
     const handleDiscard = (e: Event) => {
@@ -32,7 +31,6 @@ export function useAdminDirty(sectionName: string, onDiscard?: () => void, onSav
     return () => window.removeEventListener('portfolio-admin-discard', handleDiscard);
   }, [sectionName, onDiscard, notifyClean]);
 
-  // Handle global save keyboard event (Ctrl+S / Cmd+S)
   useEffect(() => {
     if (!onSave) return;
     const handleSave = () => {

@@ -24,7 +24,6 @@ export const ThematicAvatar: React.FC<ThematicAvatarProps> = ({
         className
       )}
     >
-      {/* 1px Whisper-Thin Architectural Moon Gate Frame - No Glow, No Drama */}
       <div
         className="relative w-full h-full p-[1px] bg-light-border dark:bg-dark-border transition-colors duration-200 group-hover/avatar:bg-light-border-strong dark:group-hover/avatar:bg-dark-border-strong"
         style={{ clipPath: OCTAGONAL_CLIP }}

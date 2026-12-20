@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
+import type { Session } from '@supabase/supabase-js';
 import { ThemeProvider } from './context/ThemeContext';
 import { SiteDataProvider, useSiteData } from './context/SiteDataContext';
 import { Header } from './components/layout/Header';
@@ -18,7 +19,6 @@ import {
   DefaultPageSkeleton,
 } from './components/common/Skeletons';
 
-// Route-level and below-the-fold code-splitting (drastically reduces initial bundle size and TBT)
 const ExperienceSection = lazy(() => import('./components/sections/experience/ExperienceSection').then((m) => ({ default: m.ExperienceSection })));
 const ProjectsShowcase = lazy(() => import('./components/sections/projects/ProjectsShowcase').then((m) => ({ default: m.ProjectsShowcase })));
 const AboutMeSection = lazy(() => import('./components/sections/about/AboutMeSection').then((m) => ({ default: m.AboutMeSection })));
@@ -93,12 +93,6 @@ const HomeView: React.FC<{ onNavigate: (view: ViewMode, sectionId?: string) => v
   return (
     <>
       <Hero onNavigate={onNavigate} />
-      {/* 
-        PARALLAX SCROLLING LAYERING: THE DIVISION EFFECT
-        The Hero section above has a fixed pinned backdrop.
-        This lower product showcase container is a heavy, independent craft surface
-        (bg-light-canvas dark:bg-[#1E1F24]) that mask-slides straight over the hero on scroll.
-      */}
       <div className="division-showcase-container relative z-20 w-full bg-light-canvas dark:bg-dark-canvas shadow-[0_-24px_50px_rgba(43,46,58,0.08)] dark:shadow-[0_-28px_60px_rgba(0,0,0,0.65)] transition-colors duration-300">
         <Suspense fallback={<div className="min-h-[40vh]" />}>
           {hasExperiences && (
@@ -137,7 +131,6 @@ export const App: React.FC = () => {
   const [isVisitor, setIsVisitor] = useState(false);
   const [authReady, setAuthReady] = useState(false);
 
-  // Stable refs so hash routing effect never needs to re-run on state changes
   const isAdminRef = useRef(isDevAdmin);
   const isVisitorRef = useRef(false);
   const authReadyRef = useRef(false);
@@ -146,16 +139,14 @@ export const App: React.FC = () => {
 
   const ADMIN_EMAIL = (import.meta.env.VITE_ADMIN_EMAIL || 'vincentyuan1020@gmail.com').toLowerCase().trim();
 
-  const isOwnerSession = (session: any): boolean => {
+  const isOwnerSession = (session: Session | null): boolean => {
     if (import.meta.env.DEV && typeof window !== 'undefined' && window.sessionStorage?.getItem('dev_admin') === 'true') {
       return true;
     }
     const email = session?.user?.email?.toLowerCase()?.trim();
-    // Strict authentication: only trust verified top-level auth.user.email
     return !!email && email === ADMIN_EMAIL;
   };
 
-  /* -- Supabase auth listener: single subscription, strict admin verification -- */
   useEffect(() => {
     let unsubscribe: (() => void) | undefined;
     const initialView = getInitialView();
@@ -207,19 +198,16 @@ export const App: React.FC = () => {
           const { toast } = await import('sonner');
           if (isOwner) {
             toast.success('Welcome back, Vincent! Admin mode unlocked.');
-            // If the user signed in directly from the login page, take them to home
             if (window.location.hash.toLowerCase() === '#login') {
               setViewRef.current('home');
               window.history.replaceState(null, '', '#home');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }
           } else {
-            // Logged in as a visitor (non-admin)
             toast.info('Logged in as Visitor', {
               description: "You're logged in as a visitor, not an admin. You can only view projects.",
               duration: 6000,
             });
-            // Redirect from login or edit view to projects
             setViewRef.current('projects');
             window.history.replaceState(null, '', '#all-projects');
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -253,15 +241,15 @@ export const App: React.FC = () => {
 
     if (needsImmediateAuth) {
       startAuth();
-    } else if ('requestIdleCallback' in window) {
-      idleId = (window as any).requestIdleCallback(startAuth, { timeout: 2500 });
+    } else if (typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(startAuth, { timeout: 2500 });
     } else {
       timer = setTimeout(startAuth, 1500);
     }
 
     return () => {
-      if (idleId !== undefined && 'cancelIdleCallback' in window) {
-        (window as any).cancelIdleCallback(idleId);
+      if (idleId !== undefined && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
       }
       if (timer !== undefined) {
         clearTimeout(timer);
@@ -270,12 +258,10 @@ export const App: React.FC = () => {
     };
   }, []);
 
-  /* -- URL hash routing -- */
   useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash.toLowerCase();
 
-      // Ignore OAuth callback hashes (contain access_token)
       if (hash.includes('access_token') || hash.includes('type=signup') || hash.includes('type=recovery')) {
         return;
       }
@@ -330,13 +316,12 @@ export const App: React.FC = () => {
       }
     };
 
-    handleHashChange(); // Run once on mount
+    handleHashChange();
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
-  }, []); // ← empty deps: no re-runs from state changes
+  }, []);
 
   const handleNavigate = (view: ViewMode, sectionId?: string) => {
-    // Guard: edit is only accessible when admin
     if (view === 'edit' && authReadyRef.current && !isAdminRef.current) {
       import('sonner').then(({ toast }) => {
         toast.warning('Visitor Access Only', {

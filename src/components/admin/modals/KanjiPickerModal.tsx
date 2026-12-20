@@ -75,7 +75,6 @@ export const KanjiPickerModal: React.FC<KanjiPickerModalProps> = ({
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent fullscreen showCornerBrackets={false} className="p-0 gap-0 overflow-hidden flex flex-col">
-        {/* Header - Compact responsive layout */}
         <DialogHeader className="p-3 sm:p-5 pb-2.5 sm:pb-3 border-b border-light-border dark:border-dark-border shrink-0 pr-12 sm:pr-16">
           <div className="flex items-center gap-1.5 mb-0.5">
             <span className="font-mono text-xs text-terracotta dark:text-ochre font-semibold uppercase tracking-wider flex items-center gap-1">
@@ -93,7 +92,6 @@ export const KanjiPickerModal: React.FC<KanjiPickerModalProps> = ({
           </DialogDescription>
         </DialogHeader>
 
-        {/* Currently Selected Banner */}
         <div className="px-3 sm:px-4 py-2 sm:py-2.5 bg-terracotta/5 dark:bg-ochre/5 border-b border-light-border/60 dark:border-dark-border/60 flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg border border-terracotta/40 dark:border-ochre/40 bg-light-surface dark:bg-dark-surface-card flex items-center justify-center font-serif font-black text-terracotta dark:text-ochre select-none shadow-2xs shrink-0 overflow-hidden p-0.5 sm:p-1">
@@ -125,7 +123,6 @@ export const KanjiPickerModal: React.FC<KanjiPickerModalProps> = ({
           </div>
         </div>
 
-        {/* Search & Category Filter Bar */}
         <div className="p-2.5 sm:p-4 border-b border-light-border/60 dark:border-dark-border/60 bg-light-surface/40 dark:bg-dark-surface-muted/20 space-y-2 shrink-0">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             <div className="relative flex-1">
@@ -141,7 +138,6 @@ export const KanjiPickerModal: React.FC<KanjiPickerModalProps> = ({
               />
             </div>
 
-            {/* Custom Input */}
             <div className="flex items-center gap-1.5 shrink-0">
               <Input
                 type="text"
@@ -171,7 +167,6 @@ export const KanjiPickerModal: React.FC<KanjiPickerModalProps> = ({
             </div>
           </div>
 
-          {/* Category Filter Pills */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
             {categories.map((cat) => (
               <button
@@ -191,7 +186,6 @@ export const KanjiPickerModal: React.FC<KanjiPickerModalProps> = ({
           </div>
         </div>
 
-        {/* Scrollable Kanji Cards Grid */}
         <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5">
           {filteredPresets.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
@@ -209,17 +203,15 @@ export const KanjiPickerModal: React.FC<KanjiPickerModalProps> = ({
                         : 'bg-light-surface dark:bg-dark-surface border-light-border dark:border-dark-border hover:border-terracotta/60 dark:hover:border-ochre/60 hover:bg-light-surface-raised dark:hover:bg-dark-surface-raised'
                     }`}
                   >
-                    {/* Big Kanji Badge */}
                     <div className="w-12 h-12 rounded-lg border border-terracotta/30 dark:border-ochre/30 bg-light-surface-card dark:bg-dark-canvas flex flex-col items-center justify-center shrink-0 group-hover:border-terracotta dark:group-hover:border-ochre transition-colors select-none shadow-2xs">
                       <span className="font-serif text-xl font-bold text-terracotta dark:text-ochre leading-none">
                         {preset.char}
                       </span>
                       <span className="font-mono text-xs uppercase tracking-wider text-terracotta dark:text-ochre mt-0.5 font-semibold">
-                        {preset.romaji.split('/')[0].trim()}
+                        {(preset.romaji.split('/')[0] ?? '').trim()}
                       </span>
                     </div>
 
-                    {/* Details */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-1">
                         <span className="font-serif text-xs font-semibold text-light-ink dark:text-dark-ink truncate group-hover:text-terracotta dark:group-hover:text-ochre transition-colors">
@@ -259,7 +251,6 @@ export const KanjiPickerModal: React.FC<KanjiPickerModalProps> = ({
           )}
         </div>
 
-        {/* Footer */}
         <DialogFooter className="p-3.5 sm:p-4 border-t border-light-border dark:border-dark-border bg-light-surface-raised dark:bg-dark-surface-muted flex items-center justify-between gap-2 shrink-0">
           <span className="font-sans text-xs text-light-ink-muted dark:text-dark-ink-muted hidden sm:inline">
             Click any Kanji card to select and close.

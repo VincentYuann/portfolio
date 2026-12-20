@@ -100,7 +100,6 @@ export const ExperienceEditor: React.FC = () => {
     }
   }, [contextExperiences]);
 
-  // Sync from context
   useEffect(() => {
     resetExperiences();
   }, [resetExperiences]);
@@ -111,7 +110,6 @@ export const ExperienceEditor: React.FC = () => {
     handleSaveRef.current();
   });
 
-  // Drag and drop handlers
   const handleDragStart = (idx: number) => (e: React.DragEvent<HTMLDivElement>) => {
     setDraggedIdx(idx);
     e.dataTransfer.effectAllowed = 'move';
@@ -142,6 +140,7 @@ export const ExperienceEditor: React.FC = () => {
     notifyDirty();
     const copy = [...experiences];
     const [moved] = copy.splice(draggedIdx, 1);
+    if (!moved) return;
     copy.splice(targetIdx, 0, moved);
 
     const reordered = copy.map((item, i) => ({ ...item, displayOrder: i }));
@@ -196,6 +195,7 @@ export const ExperienceEditor: React.FC = () => {
     notifyDirty();
     const copy = [...experiences];
     const [moved] = copy.splice(index, 1);
+    if (!moved) return;
     copy.splice(targetIdx, 0, moved);
 
     const reordered = copy.map((e, idx) => ({ ...e, displayOrder: idx }));
@@ -233,7 +233,6 @@ export const ExperienceEditor: React.FC = () => {
 
       await withTimeout(
         (async () => {
-          // 1. Prune removed experiences in Supabase
           const { data: existing } = await supabase.from('experience').select('id');
           if (existing && existing.length > 0) {
             const currentIdSet = new Set(updates.map((u) => u.id));
@@ -246,7 +245,6 @@ export const ExperienceEditor: React.FC = () => {
             }
           }
 
-          // 2. Upsert current experiences
           if (updates.length > 0) {
             const { error } = await supabase.from('experience').upsert(updates, { onConflict: 'id' });
             if (error) throw error;
@@ -284,7 +282,6 @@ export const ExperienceEditor: React.FC = () => {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      {/* Universal Section Header */}
       <EditorSectionHeader
         title="Career Trajectory & Experience"
         subtitle="Manage professional engineering roles, team contributions, and technical milestones."
@@ -295,7 +292,6 @@ export const ExperienceEditor: React.FC = () => {
         addLabel="Add Milestone"
       />
 
-      {/* Experience Cards Stack */}
       <div className="space-y-4 sm:space-y-5">
         {experiences.map((exp, idx) => {
           const isExpanded = expandedId === exp.id;
@@ -350,9 +346,7 @@ export const ExperienceEditor: React.FC = () => {
               isDragging={draggedIdx === idx}
               isOver={dragOverIdx === idx}
             >
-              {/* 2-Column Responsive Layout */}
               <div className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 pt-2">
-                {/* Left Column (Role Metadata & Dates) */}
                 <div className="md:col-span-5 space-y-4">
                   <div>
                     <Label htmlFor={`exp-${exp.id}-company`} required>
@@ -380,7 +374,6 @@ export const ExperienceEditor: React.FC = () => {
                     />
                   </div>
 
-                  {/* Dates */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <Label htmlFor={`exp-${exp.id}-start`} className="text-xs font-medium flex items-center gap-1">
@@ -412,7 +405,6 @@ export const ExperienceEditor: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Location & Active Role Toggle */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                     <div>
                       <Label htmlFor={`exp-${exp.id}-location`} className="text-xs font-medium flex items-center gap-1">
@@ -443,7 +435,6 @@ export const ExperienceEditor: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Universal Emblem / Kanji Selector */}
                   <EmblemKanjiSelector
                     kanji={exp.kanji}
                     kanjiSubtitle={exp.kanjiSubtitle}
@@ -456,7 +447,6 @@ export const ExperienceEditor: React.FC = () => {
                   />
                 </div>
 
-                {/* Right Column (Overview & Engineering Impact Bullets) */}
                 <div className="md:col-span-7 space-y-5">
                   <div>
                     <Label htmlFor={`exp-${exp.id}-overview`} className="text-xs font-medium">
@@ -477,14 +467,12 @@ export const ExperienceEditor: React.FC = () => {
                     />
                   </div>
 
-                  {/* Universal Tech Stack Tags */}
                   <TechTagSelector
                     tags={exp.tags}
                     onChange={(tags) => updateEntry(exp.id, { tags })}
                     label="Core Technologies &amp; Stack"
                   />
 
-                  {/* Universal Bullet List Editor */}
                   <BulletListEditor
                     bullets={exp.bullets}
                     onChange={(bullets) => updateEntry(exp.id, { bullets })}

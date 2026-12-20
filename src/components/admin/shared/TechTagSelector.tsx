@@ -22,7 +22,6 @@ export const TechTagSelector: React.FC<TechTagSelectorProps> = ({
   const [draggedIdx, setDraggedIdx] = useState<number | null>(null);
   const [dragOverIdx, setDragOverIdx] = useState<number | null>(null);
 
-  // Clean and filter out corrupt Unicode replacement characters (U+FFFD), empty tokens, or punctuation
   const cleanTags = tags.filter(
     (t) => Boolean(t && t.trim() && !t.includes('\uFFFD') && !/^[\s·,・•|/]+$/.test(t))
   );
@@ -35,6 +34,7 @@ export const TechTagSelector: React.FC<TechTagSelectorProps> = ({
     if (toIndex < 0 || toIndex >= cleanTags.length || fromIndex === toIndex) return;
     const next = [...cleanTags];
     const [moved] = next.splice(fromIndex, 1);
+    if (moved === undefined) return;
     next.splice(toIndex, 0, moved);
     onChange(next);
   };
@@ -108,13 +108,10 @@ export const TechTagSelector: React.FC<TechTagSelectorProps> = ({
                   : 'border-light-border dark:border-dark-border hover:border-terracotta/50 dark:hover:border-[#D4A853]/50'
               }`}
             >
-              {/* Grip Indicator */}
               <GripVertical className="w-3.5 h-3.5 text-light-ink-subtle/50 group-hover:text-light-ink-muted dark:group-hover:text-dark-ink-muted transition-colors shrink-0" />
 
-              {/* Tag Component */}
               <TechTag tag={tag} size="sm" className="border-0 shadow-none bg-transparent dark:bg-transparent pointer-events-none p-0" />
 
-              {/* Position Nudge Controls (visible on hover for precision & accessibility) */}
               {cleanTags.length > 1 && (
                 <span className="hidden sm:inline-flex items-center opacity-0 group-hover:opacity-100 transition-opacity gap-0.5 ml-0.5">
                   <button
@@ -146,7 +143,6 @@ export const TechTagSelector: React.FC<TechTagSelectorProps> = ({
                 </span>
               )}
 
-              {/* Remove button */}
               <button
                 type="button"
                 onClick={(e) => {

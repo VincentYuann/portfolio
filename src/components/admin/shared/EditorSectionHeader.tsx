@@ -29,7 +29,6 @@ export const EditorSectionHeader: React.FC<EditorSectionHeaderProps> = ({
 }) => {
   return (
     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-light-border/70 dark:border-dark-border/70 mb-8">
-      {/* Title & Description */}
       <div>
         <h2 className="font-serif text-2xl sm:text-3xl text-light-ink dark:text-dark-ink font-normal tracking-tight">
           {title}
@@ -41,7 +40,6 @@ export const EditorSectionHeader: React.FC<EditorSectionHeaderProps> = ({
         )}
       </div>
 
-      {/* Action Toolbar */}
       <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0 w-full md:w-auto justify-start md:justify-end">
         {extraActions && <div className="w-full sm:w-auto shrink-0">{extraActions}</div>}
 

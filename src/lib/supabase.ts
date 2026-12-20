@@ -3,7 +3,6 @@ import { createClient } from '@supabase/supabase-js';
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 
-// S3 Storage endpoint & region (from env)
 export const S3_STORAGE_ENDPOINT = import.meta.env.VITE_SUPABASE_STORAGE_S3_ENDPOINT || '';
 export const S3_STORAGE_REGION = import.meta.env.VITE_SUPABASE_STORAGE_REGION || 'us-west-2';
 
@@ -11,26 +10,18 @@ export const supabase = (supabaseUrl && supabaseAnonKey)
   ? createClient(supabaseUrl, supabaseAnonKey)
   : null;
 
-// Matches your Supabase public bucket: 'portfolio-assets' -> folder 'resumes'
 export const RESUME_BUCKET = 'portfolio-assets';
 export const RESUME_PDF_FILENAME = 'resumes/vincent-yuan-cv.pdf';
 
-/**
- * Resolves the correct OAuth callback redirect URL depending on environment
- * (e.g. 'https://vincentyuann.github.io/VincentYuann/' on GitHub Pages,
- * or 'http://localhost:5173/' on local dev).
- */
 export function getOAuthRedirectUrl(): string {
   if (typeof window !== 'undefined') {
     const origin = window.location.origin;
     let pathname = window.location.pathname;
 
-    // Strip trailing html filenames like index.html
     if (pathname.endsWith('.html') || pathname.endsWith('.htm')) {
       pathname = pathname.substring(0, pathname.lastIndexOf('/') + 1);
     }
 
-    // Ensure trailing slash
     if (!pathname.endsWith('/')) {
       pathname += '/';
     }
@@ -40,34 +31,34 @@ export function getOAuthRedirectUrl(): string {
   return 'https://vincentyuann.github.io/VincentYuann/';
 }
 
-/**
- * Extracts a human-readable error message from any error object, Supabase response, or string.
- * Prevents "[object Object]" from ever showing to users.
- */
 export function formatErrorMessage(err: unknown): string {
   if (!err) return 'An unknown error occurred.';
   if (typeof err === 'string') return err;
   if (err instanceof Error) return err.message;
   if (typeof err === 'object') {
-    const anyErr = err as Record<string, any>;
-    if (typeof anyErr.message === 'string' && anyErr.message) return anyErr.message;
-    if (typeof anyErr.error_description === 'string' && anyErr.error_description) return anyErr.error_description;
-    if (typeof anyErr.error === 'string' && anyErr.error) return anyErr.error;
-    if (typeof anyErr.msg === 'string' && anyErr.msg) return anyErr.msg;
-    if (typeof anyErr.statusText === 'string' && anyErr.statusText) return anyErr.statusText;
+    const readStr = (key: string): string | null => {
+      if (key in err) {
+        const val = (err as Record<string, unknown>)[key];
+        if (typeof val === 'string' && val) return val;
+      }
+      return null;
+    };
+    const msg =
+      readStr('message') ||
+      readStr('error_description') ||
+      readStr('error') ||
+      readStr('msg') ||
+      readStr('statusText');
+    if (msg) return msg;
     try {
       const json = JSON.stringify(err);
       if (json && json !== '{}') return json;
     } catch {
-      // ignore
     }
   }
   return String(err);
 }
 
-/**
- * Wraps any promise with a timeout to prevent unresponsive saves and hanging async requests.
- */
 export function withTimeout<T>(
   promise: Promise<T>,
   timeoutMs = 15000,
@@ -87,9 +78,6 @@ export function setCachedResumeLink(url: string) {
   cachedResumeLink = url;
 }
 
-/**
- * Returns the public URL for the resume PDF from the Supabase 'portfolio-assets' bucket (or S3 endpoint).
- */
 export function getResumePdfUrl(): string {
   if (cachedResumeLink) {
     return cachedResumeLink;
@@ -106,7 +94,6 @@ export function getResumePdfUrl(): string {
     if (data?.publicUrl) return data.publicUrl;
   }
 
-  // S3 / Supabase public direct URL fallback
   if (supabaseUrl) {
     const projectRef = supabaseUrl.replace('https://', '').split('.')[0];
     if (projectRef) {
@@ -117,15 +104,11 @@ export function getResumePdfUrl(): string {
   return './resume.pdf';
 }
 
-/**
- * Uploads a resume PDF directly into 'portfolio-assets/resumes/' with S3-backed Supabase Storage.
- */
 export async function uploadResumePdf(file: File): Promise<string> {
   if (!supabase) {
     throw new Error('Supabase client is not configured.');
   }
 
-  // 1. Primary upload to 'portfolio-assets/resumes/vincent-yuan-cv.pdf' with cache disabled
   let res = await supabase.storage
     .from(RESUME_BUCKET)
     .upload(RESUME_PDF_FILENAME, file, {
@@ -134,7 +117,6 @@ export async function uploadResumePdf(file: File): Promise<string> {
       cacheControl: '0',
     });
 
-  // 2. Fallback to 'resume' bucket if portfolio-assets is not found
   if (res.error) {
     const rawMsg = formatErrorMessage(res.error).toLowerCase();
     if (rawMsg.includes('bucket not found') || rawMsg.includes('not found')) {
@@ -159,7 +141,6 @@ export async function uploadResumePdf(file: File): Promise<string> {
 
   const rawPublicUrl = data?.publicUrl || '';
   const timestamp = Date.now();
-  // Append unique timestamp to bust browser and CDN caches immediately
   const publicUrl = rawPublicUrl ? `${rawPublicUrl}?v=${timestamp}` : '';
 
   if (publicUrl) {
@@ -178,14 +159,8 @@ export async function uploadResumePdf(file: File): Promise<string> {
   return publicUrl;
 }
 
-/**
- * Uploads an asset image (project screenshot, company emblem, etc.) directly into 
- * the Supabase Storage 'portfolio-assets' bucket under the specified folder ('projects' | 'experience' | etc.)
- * and returns the public CDN URL.
- */
 export async function uploadAssetImage(file: File, folder: string = 'projects'): Promise<string> {
   if (!supabase) {
-    // Fallback to data URL if Supabase client is missing
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(reader.result as string);
@@ -207,7 +182,6 @@ export async function uploadAssetImage(file: File, folder: string = 'projects'):
 
   if (error) {
     console.warn('Storage upload warning, attempting fallback or data URL:', error);
-    // If bucket permission issue or missing bucket, create a base64 Data URL so user can still see and use image
     return new Promise((resolve) => {
       const reader = new FileReader();
       reader.onload = () => resolve(reader.result as string);
@@ -237,9 +211,6 @@ export interface ResumeData {
   resumeLink: string;
 }
 
-/**
- * Loads both the LaTeX source and S3 resume PDF link from the Supabase resume_latex table.
- */
 export async function fetchResumeData(): Promise<ResumeData | null> {
   if (!supabase) return null;
 
@@ -267,23 +238,25 @@ export async function fetchResumeData(): Promise<ResumeData | null> {
   }
 }
 
-/**
- * Loads the LaTeX source content from the Supabase resume_latex table.
- */
 export async function fetchResumeLatex(): Promise<string | null> {
   const data = await fetchResumeData();
   return data?.latex || null;
 }
 
-/**
- * Saves the LaTeX source content and optional S3 resume PDF link to the Supabase resume_latex table.
- */
+interface ResumeLatexPayload {
+  id: number;
+  latex: string;
+  content: string;
+  updated_at: string;
+  resume_link?: string;
+}
+
 export async function saveResumeLatex(content: string, resumeLink?: string) {
   if (!supabase) {
     throw new Error('Supabase client is not configured.');
   }
 
-  const payload: Record<string, any> = {
+  const payload: ResumeLatexPayload = {
     id: 1,
     latex: content || '',
     content: content || '',

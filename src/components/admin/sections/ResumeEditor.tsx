@@ -41,7 +41,6 @@ export const ResumeEditor: React.FC = () => {
   const [previewMode, setPreviewMode] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Load live existing LaTeX source & live PDF URL on mount
   useEffect(() => {
     fetchResumeData().then((data) => {
       if (data?.latex) setLatex(data.latex);
@@ -49,7 +48,6 @@ export const ResumeEditor: React.FC = () => {
     });
   }, []);
 
-  // Clean up staged blob URL when component unmounts or staged file changes
   useEffect(() => {
     return () => {
       if (stagedPreviewUrl && stagedPreviewUrl.startsWith('blob:')) {
@@ -119,7 +117,6 @@ export const ResumeEditor: React.FC = () => {
     notifyDirty();
     setUploadedFile(file);
 
-    // If it's a PDF, create a temporary preview URL so admin can inspect before publishing
     if (ext === '.pdf') {
       if (stagedPreviewUrl && stagedPreviewUrl.startsWith('blob:')) {
         URL.revokeObjectURL(stagedPreviewUrl);
@@ -129,7 +126,6 @@ export const ResumeEditor: React.FC = () => {
       toast.info(`Staged "${file.name}". Click 'Save & Publish PDF' to publish to website.`);
     }
 
-    // If it's a .tex or .txt, read contents directly into editor
     if (ext === '.tex' || ext === '.txt') {
       const reader = new FileReader();
       reader.onload = (ev) => {
@@ -154,7 +150,6 @@ export const ResumeEditor: React.FC = () => {
 
       await withTimeout(
         (async () => {
-          // 1. If a PDF is uploaded, push it to the S3-backed Supabase Storage bucket
           if (uploadedFile && uploadedFile.name.toLowerCase().endsWith('.pdf')) {
             uploadedUrl = await uploadResumePdf(uploadedFile);
             if (uploadedUrl) {
@@ -162,7 +157,6 @@ export const ResumeEditor: React.FC = () => {
             }
           }
 
-          // 2. Persist current LaTeX source and S3 resume link to database
           await saveResumeLatex(latex, uploadedUrl);
         })(),
         20000,
@@ -191,7 +185,6 @@ export const ResumeEditor: React.FC = () => {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      {/* Universal Section Header */}
       <EditorSectionHeader
         title="Resume & Curriculum Vitae"
         subtitle="Manage compiled PDF documents and synchronize live LaTeX source code."
@@ -201,7 +194,9 @@ export const ResumeEditor: React.FC = () => {
         extraActions={
           <Tabs
             value={tab}
-            onValueChange={(val) => setTab(val as Tab)}
+            onValueChange={(val) => {
+              if (val === 'upload' || val === 'editor') setTab(val);
+            }}
             className="w-auto shrink-0"
           >
               <TabsList className="h-9 bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-[3px]">
@@ -218,7 +213,6 @@ export const ResumeEditor: React.FC = () => {
         }
       />
 
-      {/* Upload & Published PDF Panel (Split-Pane Studio Workstation) */}
       {tab === 'upload' && (
         <div className="relative pt-1">
           <input
@@ -230,9 +224,7 @@ export const ResumeEditor: React.FC = () => {
           />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Left Column: Controls, Upload Dropzone & Document Specs */}
             <div className="lg:col-span-4 xl:col-span-4 space-y-5 lg:sticky lg:top-24">
-              {/* Staged New Upload Card */}
               {uploadedFile && (
                 <div className="flex flex-col gap-3 p-4 rounded-[3px] bg-light-surface-card dark:bg-dark-surface-card border-2 border-dashed border-bamboo/60 shadow-2xs">
                   <div className="flex items-center justify-between gap-3">
@@ -268,7 +260,6 @@ export const ResumeEditor: React.FC = () => {
                 </div>
               )}
 
-              {/* Upload Dropzone */}
               <div
                 role="button"
                 tabIndex={0}
@@ -292,7 +283,6 @@ export const ResumeEditor: React.FC = () => {
                 </div>
               </div>
 
-              {/* Live Published Document Credentials Card */}
               {currentPdfUrl && (
                 <div className="bg-light-surface-card dark:bg-dark-surface-card border border-light-border dark:border-dark-border rounded-[3px] p-4 sm:p-5 shadow-2xs space-y-3.5">
                   <div className="flex items-center gap-2">
@@ -337,11 +327,9 @@ export const ResumeEditor: React.FC = () => {
               </p>
             </div>
 
-            {/* Right Column: Tall Portrait Studio PDF Viewer Stage */}
             <div className="lg:col-span-8 xl:col-span-8">
               <div className="relative bg-light-surface-card dark:bg-dark-surface-card border border-light-border dark:border-dark-border rounded-[3px] shadow-xs overflow-hidden classical-card-frame">
-                
-                {/* Viewer Header Bar */}
+
                 <div className="flex items-center justify-between px-3.5 sm:px-4 py-2.5 bg-light-surface/90 dark:bg-dark-surface/90 border-b border-light-border dark:border-dark-border flex-wrap gap-2">
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="w-2.5 h-2.5 rounded-full bg-terracotta/80 dark:bg-ochre/80 inline-block" />
@@ -368,7 +356,6 @@ export const ResumeEditor: React.FC = () => {
                   )}
                 </div>
 
-                {/* PDF Viewer Frame */}
                 {stagedPreviewUrl || currentPdfUrl ? (
                   <iframe
                     src={stagedPreviewUrl || currentPdfUrl}
@@ -392,11 +379,9 @@ export const ResumeEditor: React.FC = () => {
         </div>
       )}
 
-      {/* LaTeX Code Editor & Syntax-Highlighted Themed Viewer */}
       {tab === 'editor' && (
         <div className="relative bg-light-surface-card dark:bg-dark-surface-card border border-light-border dark:border-dark-border rounded-[3px] shadow-xs overflow-hidden classical-card-frame">
-          
-          {/* Editor Header Bar (Unified with ResumePage.tsx) */}
+
           <div className="flex items-center justify-between px-3.5 sm:px-4 py-2.5 bg-light-surface/90 dark:bg-dark-surface/90 border-b border-light-border dark:border-dark-border flex-wrap gap-2">
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <div className="flex items-center gap-1.5 shrink-0">
@@ -450,10 +435,8 @@ export const ResumeEditor: React.FC = () => {
           </div>
 
           {previewMode ? (
-            /* Syntax Highlighted Themed Viewer (Single Source of Truth match to ResumePage) */
             <LatexCodeViewer code={latex} maxHeightClass="max-h-[70vh]" />
           ) : (
-            /* Live Raw Code Editor with Line Gutter */
             <div className="flex bg-[#FDFCFA] dark:bg-[#18191D] max-h-[70vh] overflow-hidden">
               <div className="select-none py-5 px-3 bg-light-surface/40 dark:bg-dark-surface/40 border-r border-light-border/40 dark:border-dark-border/40 text-right font-mono text-xs text-light-ink-muted/50 dark:text-dark-ink-muted/50 leading-relaxed min-w-[3rem] overflow-hidden">
                 {latex.split('\n').map((_, idx) => (
@@ -479,4 +462,3 @@ export const ResumeEditor: React.FC = () => {
     </div>
   );
 };
-

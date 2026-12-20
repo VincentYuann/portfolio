@@ -30,7 +30,6 @@ interface EditorCardShellProps {
   onDelete: () => void;
   children: React.ReactNode;
   className?: string;
-  // Drag and Drop props
   draggable?: boolean;
   onDragStart?: (e: React.DragEvent<HTMLDivElement>) => void;
   onDragOver?: (e: React.DragEvent<HTMLDivElement>) => void;
@@ -93,7 +92,6 @@ export const EditorCardShell: React.FC<EditorCardShellProps> = ({
     setIsDeleting(false);
   };
 
-  // Only draggable when collapsed, undraggable when expanded
   const canDrag = Boolean(draggable && !isExpanded);
 
   return (
@@ -115,14 +113,12 @@ export const EditorCardShell: React.FC<EditorCardShellProps> = ({
         isOver ? 'ring-2 ring-terracotta/60 dark:ring-ochre/60 border-terracotta dark:border-ochre scale-[1.01]' : ''
       } ${className}`}
     >
-      
-      {/* Accordion Header / Scannable Bar */}
+
       <div
         className={`w-full flex flex-col sm:flex-row sm:items-center justify-between p-3.5 sm:p-5 gap-3 select-none group ${
           !isExpanded && canDrag ? 'cursor-grab active:cursor-grabbing' : ''
         }`}
       >
-        {/* Left: Drag Handle, Ordinal Badge, Emblem & Title (Clicking triggers toggle) */}
         <CollapsibleTrigger asChild>
           <div
             role="button"
@@ -166,12 +162,10 @@ export const EditorCardShell: React.FC<EditorCardShellProps> = ({
           </div>
         </CollapsibleTrigger>
 
-        {/* Right: Actions Toolbar */}
         <div
           className="flex items-center gap-1.5 shrink-0 sm:self-center self-end"
           onClick={(e) => e.stopPropagation()}
         >
-          {/* Move Up */}
           {onMoveUp && (
             <button
               type="button"
@@ -185,7 +179,6 @@ export const EditorCardShell: React.FC<EditorCardShellProps> = ({
             </button>
           )}
 
-          {/* Move Down */}
           {onMoveDown && (
             <button
               type="button"
@@ -199,7 +192,6 @@ export const EditorCardShell: React.FC<EditorCardShellProps> = ({
             </button>
           )}
 
-          {/* 2-Step Deletion Button */}
           {isDeleting ? (
             <div className="flex items-center gap-1 animate-in fade-in zoom-in-95 duration-150">
               <button
@@ -230,7 +222,6 @@ export const EditorCardShell: React.FC<EditorCardShellProps> = ({
             </button>
           )}
 
-          {/* Expand / Collapse Indicator */}
           <CollapsibleTrigger asChild>
             <button
               type="button"
@@ -243,7 +234,6 @@ export const EditorCardShell: React.FC<EditorCardShellProps> = ({
         </div>
       </div>
 
-      {/* Expanded Content Drawer */}
       <CollapsibleContent>
         <div className="p-3.5 sm:p-6 pt-2 sm:pt-3 border-t border-light-border/60 dark:border-dark-border/60 space-y-5 animate-in fade-in duration-200">
           {children}

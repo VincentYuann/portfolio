@@ -18,13 +18,11 @@ export const ResumePage: React.FC<ResumePageProps> = ({ onNavigate }) => {
   const [latexSource, setLatexSource] = useState(DEFAULT_RESUME_LATEX);
   const [copied, setCopied] = useState(false);
 
-  // Supabase S3-backed storage bucket PDF URL (with live DB + local fallback)
   const [supabasePdfUrl, setSupabasePdfUrl] = useState(getResumePdfUrl());
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    // Fetch live LaTeX and S3 resume link from Supabase
     fetchResumeData().then((data) => {
       if (data?.latex) setLatexSource(data.latex);
       if (data?.resumeLink) setSupabasePdfUrl(data.resumeLink);
@@ -69,13 +67,10 @@ export const ResumePage: React.FC<ResumePageProps> = ({ onNavigate }) => {
 
   return (
     <div className="relative w-full min-h-screen overflow-x-clip">
-      {/* 16:9 Washi Paper Ground & Sumi-e Bamboo Art (Editorial CV Foundation) */}
-      
+
       <PageContainer className="pt-20 sm:pt-28 pb-16 sm:pb-20 relative z-10">
-        {/* Back navigation button */}
         <ReturnToPortfolio onNavigate={onNavigate} />
 
-        {/* Top Header Section */}
         <SubpageHeader
           archiveKicker="Archive //"
           categoryTag="Curriculum Vitae · 履歴書"
@@ -84,7 +79,6 @@ export const ResumePage: React.FC<ResumePageProps> = ({ onNavigate }) => {
           description="Complete technical qualifications, research background, and systems engineering experience of Vincent Yuan."
           actions={
             <div className="flex flex-wrap items-center gap-2.5">
-              {/* View Mode Switcher */}
               <div className="bg-light-surface-muted dark:bg-dark-surface p-1 rounded-[3px] border border-light-border dark:border-dark-border flex items-center">
                 <button
                   onClick={() => setActiveTab('pdf')}
@@ -110,7 +104,6 @@ export const ResumePage: React.FC<ResumePageProps> = ({ onNavigate }) => {
                 </button>
               </div>
 
-              {/* Quick Actions */}
               {activeTab === 'latex' ? (
                 <div className="flex items-center gap-2">
                   <button
@@ -141,13 +134,10 @@ export const ResumePage: React.FC<ResumePageProps> = ({ onNavigate }) => {
           }
         />
 
-        {/* Main Presentation Container - Balanced Proportions & Generous Desktop Vertical View */}
         <div className="w-full max-w-[1100px] 2xl:max-w-[1180px] mx-auto relative transition-all duration-300">
           {activeTab === 'pdf' && (
-            /* PDF Document Tab */
             <Card variant="craft" withEnso ensoSize={120}>
 
-              {/* Top Bar for PDF Viewer */}
               <div className="px-4 py-2.5 bg-light-surface-muted/90 dark:bg-dark-surface-muted border-b border-light-border dark:border-dark-border flex items-center justify-between text-xs text-light-ink-muted dark:text-dark-ink-muted rounded-t-[3px]">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-terracotta/70 dark:bg-ochre/70 inline-block" />
@@ -166,14 +156,12 @@ export const ResumePage: React.FC<ResumePageProps> = ({ onNavigate }) => {
                 </div>
               </div>
 
-              {/* Embedded PDF View with Desktop Full Vertical View */}
               <div className="w-full h-[750px] sm:h-[880px] md:h-[1050px] lg:h-[1160px] xl:h-[1200px] bg-light-canvas/40 dark:bg-dark-canvas/60 relative flex flex-col items-center justify-center p-0 overflow-hidden">
                 <object
                   data={`${supabasePdfUrl}#view=Fit&toolbar=1&navpanes=0`}
                   type="application/pdf"
                   className="w-full h-full"
                 >
-                  {/* Fallback if browser cannot embed PDF */}
                   <div className="flex flex-col items-center justify-center p-8 text-center space-y-4 max-w-md mx-auto">
                     <FileText className="w-12 h-12 text-terracotta dark:text-ochre opacity-80" />
                     <h3 className="font-serif text-lg text-light-ink dark:text-dark-ink">
@@ -203,10 +191,8 @@ export const ResumePage: React.FC<ResumePageProps> = ({ onNavigate }) => {
           )}
 
           {activeTab === 'latex' && (
-            /* LaTeX Source Tab */
             <Card variant="craft" withEnso ensoSize={120}>
 
-              {/* Header with quick stats */}
               <div className="px-4 py-2.5 bg-light-surface-muted/90 dark:bg-dark-surface-muted border-b border-light-border dark:border-dark-border flex items-center justify-between text-xs text-light-ink-muted dark:text-dark-ink-muted rounded-t-[3px]">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-bamboo/70 inline-block" />
@@ -219,7 +205,6 @@ export const ResumePage: React.FC<ResumePageProps> = ({ onNavigate }) => {
                 </div>
               </div>
 
-              {/* Syntax Highlighted Code Viewer */}
               <LatexCodeViewer code={latexSource} />
             </Card>
           )}

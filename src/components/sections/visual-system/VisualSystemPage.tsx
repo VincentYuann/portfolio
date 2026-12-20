@@ -48,7 +48,6 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
   const [showMobileWashi, setShowMobileWashi] = useState<boolean>(false);
   const hoverTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // The active or temporarily previewed variant
   const activeVariantId = hoveredVariant || variant;
   const activeInfo = TYPOGRAPHY_VARIANTS[activeVariantId] || TYPOGRAPHY_VARIANTS.v4;
 
@@ -87,7 +86,6 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
 
   return (
     <div className="relative min-h-screen bg-light-canvas dark:bg-dark-canvas text-light-ink dark:text-dark-ink pt-20 sm:pt-24 lg:pt-28 pb-20 sm:pb-24 transition-colors duration-300">
-      {/* Subtle Japanese Paper Texture Background */}
       <div className="fixed inset-0 w-full h-full pointer-events-none z-0 overflow-hidden select-none">
         <img
           src="./background/white wood.webp"
@@ -102,7 +100,6 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
       </div>
 
       <PageContainer className="relative z-10">
-        {/* Back navigation & Reset Defaults bar */}
         <div className="mt-1 sm:mt-0 mb-3 sm:mb-8 flex flex-row items-center justify-between gap-2">
           <button
             onClick={() => onNavigate('home')}
@@ -122,7 +119,6 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
           </button>
         </div>
 
-        {/* Header Title Section: High contrast, optimal line length */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 pb-4 sm:pb-8 border-b border-light-border/70 dark:border-dark-border/80 mb-5 sm:mb-8">
           <div>
             <div className="flex items-center gap-2 mb-1.5 sm:mb-2">
@@ -143,13 +139,10 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
           </div>
         </div>
 
-        {/* 2-Column Split Studio Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
-          
-          {/* ── DESKTOP ONLY: LEFT COLUMN CONTROL SUITE (5 Cols) ── */}
+
           <div className="hidden lg:flex lg:col-span-5 flex-col gap-6">
-            
-            {/* Desktop Control Pack 1: Color Themes */}
+
             <div className="bg-light-surface-card dark:bg-dark-surface-card border border-light-border dark:border-dark-border rounded-[3px] p-5 sm:p-6 shadow-2xs craft-card double-hairline">
               <div className="flex items-center justify-between pb-3 mb-4 border-b border-light-border/50 dark:border-dark-border/60">
                 <div className="flex items-center gap-2">
@@ -164,7 +157,6 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                {/* Day Mode Button */}
                 <button
                   onClick={() => setTheme('day')}
                   className={`p-4 rounded-[2px] border text-left transition-all duration-200 cursor-pointer flex flex-col justify-between gap-3 ${
@@ -191,7 +183,6 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
                   </span>
                 </button>
 
-                {/* Night Mode Button */}
                 <button
                   onClick={() => setTheme('night')}
                   className={`p-4 rounded-[2px] border text-left transition-all duration-200 cursor-pointer flex flex-col justify-between gap-3 ${
@@ -220,7 +211,6 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
               </div>
             </div>
 
-            {/* Desktop Control Pack 2: Typographic Voices List (Hairline-divided flat rows, zero nested card boxes) */}
             <div className="bg-light-surface-card dark:bg-dark-surface-card border border-light-border dark:border-dark-border rounded-[3px] p-5 sm:p-6 shadow-2xs craft-card double-hairline">
               <div className="flex items-center justify-between pb-3 mb-2 border-b border-light-border/50 dark:border-dark-border/60">
                 <div className="flex items-center gap-2">
@@ -289,7 +279,6 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
               </div>
             </div>
 
-            {/* Desktop Control Pack 3: Paper Texture */}
             <div className="bg-light-surface-card dark:bg-dark-surface-card border border-light-border dark:border-dark-border rounded-[3px] p-5 sm:p-6 shadow-2xs craft-card double-hairline">
               <div className="flex items-center justify-between pb-3 mb-3 border-b border-light-border/50 dark:border-dark-border/60">
                 <div className="flex items-center gap-2">
@@ -303,7 +292,6 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
                 </span>
               </div>
 
-              {/* 3 Texture Presets: Clean Hairline-Divided Rows */}
               <div className="divide-y divide-light-border/40 dark:divide-dark-border/50 mb-3 border-t border-b border-light-border/40 dark:border-dark-border/50">
                 {presetsList.map((p) => {
                   const isSelected = preset === p.id;
@@ -357,7 +345,6 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
                 })}
               </div>
 
-              {/* Collapsible Fine-Tune Sliders Toggle */}
               <div className="pt-1">
                 <button
                   type="button"
@@ -376,11 +363,9 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
                   </span>
                 </button>
 
-                {/* Flat Sliders Stack (Zero nested card boxes) */}
                 {showDesktopSliders && (
                   <div className="mt-3 divide-y divide-light-border/40 dark:divide-dark-border/40 pt-1 animate-view-enter">
-                    
-                    {/* Slider 1: Day Paper Roughness */}
+
                     <div className="py-2.5 first:pt-1 space-y-1.5">
                       <div className="flex items-center justify-between text-xs font-mono">
                         <span className="flex items-center gap-1.5 text-light-ink dark:text-dark-ink font-medium">
@@ -407,7 +392,6 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
                       </div>
                     </div>
 
-                    {/* Slider 2: Night Cedar Roughness */}
                     <div className="py-2.5 space-y-1.5">
                       <div className="flex items-center justify-between text-xs font-mono">
                         <span className="flex items-center gap-1.5 text-light-ink dark:text-dark-ink font-medium">
@@ -434,7 +418,6 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
                       </div>
                     </div>
 
-                    {/* Slider 3: Grain Density */}
                     <div className="py-2.5 space-y-1.5">
                       <div className="flex items-center justify-between text-xs font-mono">
                         <span className="flex items-center gap-1.5 text-light-ink dark:text-dark-ink font-medium">
@@ -461,7 +444,6 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
                       </div>
                     </div>
 
-                    {/* Quick Reset */}
                     {preset === 'custom' && (
                       <div className="pt-2 flex justify-end">
                         <button
@@ -483,13 +465,10 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
             </div>
           </div>
 
-          {/* ── RIGHT / PRIMARY COLUMN: LIVE SPECIMEN STAGE WITH COMPACT MOBILE CONTROLS ── */}
           <div className="w-full lg:col-span-7 flex flex-col gap-4 sm:gap-5 lg:sticky lg:top-24">
-            
-            {/* ── MOBILE ULTRA-COMPACT QUICK SWITCHER BAR ── */}
+
             <div className="lg:hidden bg-light-surface-card dark:bg-dark-surface-card border border-light-border dark:border-dark-border rounded-[3px] p-2 sm:p-2.5 shadow-xs craft-card double-hairline flex flex-col gap-2">
-              
-              {/* Row 1: Active Voice Indicator + Texture Pill + Day/Night Toggle */}
+
               <div className="flex items-center justify-between gap-2 min-w-0">
                 <div className="flex items-center gap-1.5 min-w-0 flex-1">
                   <span className="text-xs font-mono font-bold uppercase tracking-wider text-terracotta dark:text-ochre truncate">
@@ -498,7 +477,6 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
-                  {/* Texture Drawer Toggle */}
                   <button
                     type="button"
                     onClick={() => setShowMobileWashi(!showMobileWashi)}
@@ -515,7 +493,6 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
                     <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${showMobileWashi ? 'rotate-180 text-terracotta dark:text-ochre' : ''}`} />
                   </button>
 
-                  {/* Day / Night Toggle */}
                   <div className="inline-flex p-0.5 rounded-[2px] bg-light-surface-raised dark:bg-dark-surface border border-light-border dark:border-dark-border">
                     <button
                       onClick={() => setTheme('day')}
@@ -543,10 +520,8 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
                 </div>
               </div>
 
-              {/* Progressive Disclosure: Mobile Texture Drawer with Clean Presets and Proportional Slider */}
               {showMobileWashi && (
                 <div className="pt-2 border-t border-light-border/50 dark:border-dark-border/60 space-y-2.5 animate-view-enter">
-                  {/* 3 Preset Segmented Buttons: Smooth, Natural, Coarse */}
                   <div className="grid grid-cols-3 gap-1.5">
                     {presetsList.map((p) => {
                       const isSelected = preset === p.id;
@@ -571,7 +546,6 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
                     })}
                   </div>
 
-                  {/* Single Proportional Texture Slider */}
                   <div className="space-y-1 text-xs font-mono">
                     <div className="flex items-center justify-between">
                       <span className="text-light-ink-muted dark:text-dark-ink-muted flex items-center gap-1 font-medium">
@@ -600,13 +574,12 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
                 </div>
               )}
 
-              {/* Row 2: Horizontal scrollable voice strip with smooth auto-scroll */}
               <div className="flex items-center gap-1">
                 <button
                   onClick={() => {
                     const curIdx = variantsList.findIndex((v) => v.id === variant);
-                    const prevIdx = (curIdx - 1 + variantsList.length) % variantsList.length;
-                    handleApplyVariant(variantsList[prevIdx].id);
+                    const prevVariant = variantsList[(curIdx - 1 + variantsList.length) % variantsList.length];
+                    if (prevVariant) handleApplyVariant(prevVariant.id);
                   }}
                   className="p-1 min-w-[32px] sm:min-w-[36px] min-h-[34px] flex items-center justify-center rounded-[2px] border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface text-light-ink dark:text-dark-ink hover:border-terracotta dark:hover:border-ochre transition-colors cursor-pointer shrink-0"
                   aria-label="Previous voice"
@@ -648,8 +621,8 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
                 <button
                   onClick={() => {
                     const curIdx = variantsList.findIndex((v) => v.id === variant);
-                    const nextIdx = (curIdx + 1) % variantsList.length;
-                    handleApplyVariant(variantsList[nextIdx].id);
+                    const nextVariant = variantsList[(curIdx + 1) % variantsList.length];
+                    if (nextVariant) handleApplyVariant(nextVariant.id);
                   }}
                   className="p-1 min-w-[32px] sm:min-w-[36px] min-h-[34px] flex items-center justify-center rounded-[2px] border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface text-light-ink dark:text-dark-ink hover:border-terracotta dark:hover:border-ochre transition-colors cursor-pointer shrink-0"
                   aria-label="Next voice"
@@ -658,7 +631,6 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
                 </button>
               </div>
 
-              {/* Row 3: Active Font Specifier & Voice Archetype */}
               <div className="flex items-center justify-between text-xs font-mono text-light-ink-muted dark:text-dark-ink-muted pt-1 px-0.5 border-t border-light-border/40 dark:border-dark-border/40 min-w-0 overflow-hidden">
                 <span className="truncate flex-1 min-w-0 pr-2">
                   <span className="font-semibold text-terracotta dark:text-ochre">{activeInfo.displayFont}</span>
@@ -670,10 +642,8 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
               </div>
             </div>
 
-            {/* Live Interactive Specimen Stage Card: Flattened layout, zero nested cards, high contrast */}
             <div className="bg-light-surface-card dark:bg-dark-surface-card border border-light-border dark:border-dark-border rounded-[3px] p-4 sm:p-6 lg:p-7 shadow-xs craft-card double-hairline relative">
-              
-              {/* Stage Top Bar */}
+
               <div className="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 sm:mb-5 border-b border-light-border/50 dark:border-dark-border/60">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-mono font-bold text-terracotta dark:text-ochre uppercase tracking-wider">
@@ -692,7 +662,6 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
                 </div>
               </div>
 
-              {/* 1. Display & Body Typography Sample */}
               <div className="space-y-2 pb-4 sm:pb-5 border-b border-light-border/40 dark:border-dark-border/50">
                 <h3
                   className="text-xl sm:text-2xl lg:text-3xl text-light-ink dark:text-dark-ink font-normal leading-snug tracking-tight"
@@ -708,7 +677,6 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
                 </p>
               </div>
 
-              {/* 2. Interactive UI Component Simulation (Borderless, integrated directly on specimen surface) */}
               <div className="py-4 sm:py-5 border-b border-light-border/40 dark:border-dark-border/50 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                   <div className="flex items-center gap-2">
@@ -716,7 +684,7 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
                       #01
                     </span>
                     <StatusBadge isActive={true} activeLabel="Active" />
-                    
+
                   </div>
                   <span className="text-xs font-mono text-light-ink/90 dark:text-dark-ink/90 font-medium" style={{ fontFamily: activeInfo.monoFont }}>
                     2024 - Present
@@ -752,7 +720,6 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
                   <TechTag tag="Supabase" size="md" />
                 </div>
 
-                {/* Primary Action Buttons */}
                 <div className="flex flex-wrap items-center gap-2.5 pt-1">
                   <a
                     href="#featured-works"
@@ -778,7 +745,6 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
                 </div>
               </div>
 
-              {/* 3. Active Tokens Summary */}
               <div className="py-4 sm:py-5 border-b border-light-border/40 dark:border-dark-border/50">
                 <div className="p-3 rounded-[2px] bg-light-surface-raised dark:bg-dark-surface border border-light-border/60 dark:border-dark-border/60 text-xs font-mono space-y-1.5 overflow-x-auto" style={{ fontFamily: activeInfo.monoFont }}>
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-light-ink dark:text-dark-ink">
@@ -793,7 +759,6 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
                 </div>
               </div>
 
-              {/* 4. Tiny Day / Night Live Impact Simulation Blocks */}
               <div className="pt-4 sm:pt-5 space-y-2.5">
                 <div className="flex items-center justify-between text-xs font-mono">
                   <span className="text-light-ink font-semibold dark:text-dark-ink">
@@ -805,7 +770,6 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {/* Tiny Day Simulation Block */}
                   <div className="p-3 rounded-[2px] bg-[#FAF6EE] text-[#282E3A] border border-[#D4C4AA] shadow-2xs relative overflow-hidden">
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-xs font-mono font-bold text-terracotta flex items-center gap-1.5">
@@ -828,7 +792,6 @@ export const VisualSystemPage: React.FC<VisualSystemPageProps> = ({ onNavigate }
                     </div>
                   </div>
 
-                  {/* Tiny Night Simulation Block */}
                   <div className="p-3 rounded-[2px] bg-[#23262F] text-[#E8E6DF] border border-[#383B44] shadow-2xs relative overflow-hidden">
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-xs font-mono font-bold text-ochre flex items-center gap-1.5">

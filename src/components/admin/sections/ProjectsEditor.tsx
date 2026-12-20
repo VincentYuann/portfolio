@@ -101,7 +101,6 @@ export const ProjectsEditor: React.FC = () => {
     }
   }, [contextProjects]);
 
-  // Sync from context
   useEffect(() => {
     resetProjects();
   }, [resetProjects]);
@@ -115,7 +114,6 @@ export const ProjectsEditor: React.FC = () => {
     handleSaveRef.current();
   });
 
-  // Drag and drop handlers
   const handleDragStart = (idx: number) => (e: React.DragEvent<HTMLDivElement>) => {
     setDraggedIdx(idx);
     e.dataTransfer.effectAllowed = 'move';
@@ -146,6 +144,7 @@ export const ProjectsEditor: React.FC = () => {
     notifyDirty();
     const copy = [...projects];
     const [moved] = copy.splice(draggedIdx, 1);
+    if (!moved) return;
     copy.splice(targetIdx, 0, moved);
 
     const reordered = copy.map((p, idx) => ({ ...p, displayOrder: idx }));
@@ -200,6 +199,7 @@ export const ProjectsEditor: React.FC = () => {
     notifyDirty();
     const copy = [...projects];
     const [moved] = copy.splice(index, 1);
+    if (!moved) return;
     copy.splice(targetIdx, 0, moved);
 
     const reordered = copy.map((p, idx) => ({ ...p, displayOrder: idx }));
@@ -257,7 +257,6 @@ export const ProjectsEditor: React.FC = () => {
 
       await withTimeout(
         (async () => {
-          // 1. Prune removed projects in Supabase by primary key 'id'
           const { data: existing } = await supabase.from('projects').select('id');
           if (existing && existing.length > 0) {
             const currentIdSet = new Set(updates.map((u) => u.id));
@@ -270,7 +269,6 @@ export const ProjectsEditor: React.FC = () => {
             }
           }
 
-          // 2. Upsert current projects by primary key 'id'
           if (updates.length > 0) {
             const { error } = await supabase.from('projects').upsert(updates, { onConflict: 'id' });
             if (error) throw error;
@@ -310,7 +308,6 @@ export const ProjectsEditor: React.FC = () => {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      {/* Universal Section Header */}
       <EditorSectionHeader
         title="Projects & Works"
         subtitle={`Manage portfolio projects and star up to 3 for the homepage showcase (${featuredCount}/3 featured).`}
@@ -321,7 +318,6 @@ export const ProjectsEditor: React.FC = () => {
         addLabel="Add Project"
       />
 
-      {/* Unified Projects Card Stack */}
       <div className="space-y-4 sm:space-y-5">
         {projects.map((project, originalIdx) => {
           const isExpanded = expandedId === project.id;
@@ -395,9 +391,7 @@ export const ProjectsEditor: React.FC = () => {
               isDragging={draggedIdx === originalIdx}
               isOver={dragOverIdx === originalIdx}
             >
-              {/* 2-Column Responsive Layout */}
               <div className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 pt-2">
-                {/* Left Column (Metadata & Identity) */}
                 <div className="md:col-span-5 space-y-4">
                   <div>
                     <Label htmlFor={`proj-${project.id}-title`} required>
@@ -425,7 +419,6 @@ export const ProjectsEditor: React.FC = () => {
                     />
                   </div>
 
-                  {/* Dates: Start Date & End Date side-by-side */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <Label htmlFor={`proj-${project.id}-start`} className="text-xs font-medium flex items-center gap-1">
@@ -457,7 +450,6 @@ export const ProjectsEditor: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Active Project Toggle */}
                   <div>
                     <label className="flex items-center gap-2 p-2 min-h-[38px] rounded-[3px] bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border cursor-pointer select-none hover:border-terracotta/40 dark:hover:border-ochre/40 transition-colors">
                       <input
@@ -472,7 +464,6 @@ export const ProjectsEditor: React.FC = () => {
                     </label>
                   </div>
 
-                  {/* GitHub & Live Links */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <Label htmlFor={`proj-${project.id}-gh`} className="text-xs font-medium flex items-center gap-1">
@@ -505,7 +496,6 @@ export const ProjectsEditor: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Universal Emblem & Media Artwork */}
                   <EmblemKanjiSelector
                     kanji={project.kanji}
                     logoUrl={project.image}
@@ -516,7 +506,6 @@ export const ProjectsEditor: React.FC = () => {
                   />
                 </div>
 
-                {/* Right Column (Narrative & Architecture Highlights) */}
                 <div className="md:col-span-7 space-y-5">
                   <div>
                     <Label htmlFor={`proj-${project.id}-desc`} className="text-xs font-medium">
@@ -537,14 +526,12 @@ export const ProjectsEditor: React.FC = () => {
                     />
                   </div>
 
-                  {/* Universal Tech Stack Tags */}
                   <TechTagSelector
                     tags={project.techStacks}
                     onChange={(tags) => updateProject(project.id, { techStacks: tags })}
                     label="Core Technologies &amp; Stack"
                   />
 
-                  {/* Universal Bullet List Editor for Architecture Highlights */}
                   <BulletListEditor
                     bullets={project.bullets}
                     onChange={(bullets) => updateProject(project.id, { bullets })}

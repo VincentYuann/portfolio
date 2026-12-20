@@ -12,7 +12,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
       <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-light-border/70 dark:border-dark-border/70">
-          {/* Brand & Identity */}
           <div className="md:col-span-5 flex flex-col items-start text-left">
             <div className="flex items-center gap-3">
               <HankoStamp className="h-7 w-7" />
@@ -27,7 +26,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </div>
           </div>
 
-          {/* DESIGN & CRAFT PHILOSOPHY */}
           <div className="md:col-span-4 flex flex-col">
             <div className="flex items-center gap-1.5 mb-2.5">
               <Compass className="w-3.5 h-3.5 text-terracotta dark:text-ochre" />
@@ -40,7 +38,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </p>
           </div>
 
-          {/* Navigation Shortcuts */}
           <div className="md:col-span-3 flex flex-col sm:items-end">
             <span className="font-sans text-xs font-semibold text-light-ink dark:text-dark-ink uppercase tracking-widest mb-3">
               INDEX &amp; ARCHIVE
@@ -134,7 +131,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </div>
         </div>
 
-        {/* Hairline Bottom Bar */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-light-ink-subtle dark:text-dark-ink-subtle text-xs font-sans">
             <span className="font-serif text-terracotta dark:text-ochre">❖</span>

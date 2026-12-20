@@ -56,7 +56,6 @@ export const MessageScrollerProvider: React.FC<MessageScrollerProviderProps> = (
     }
   }, []);
 
-  // Set up scroll listener
   React.useEffect(() => {
     const el = viewportRef.current;
     if (!el) return;
@@ -65,7 +64,6 @@ export const MessageScrollerProvider: React.FC<MessageScrollerProviderProps> = (
     return () => el.removeEventListener('scroll', handleScroll);
   }, [handleScroll]);
 
-  // Auto-scroll when children change, only if user hasn't scrolled up
   React.useEffect(() => {
     if (autoScroll && !userHasScrolledUpRef.current) {
       scrollToBottom('smooth');

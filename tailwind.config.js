@@ -1,11 +1,9 @@
-/** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   darkMode: 'class',
   theme: {
     extend: {
       colors: {
-        // Akari Day tokens (Canonical Washi & Akari Paper palette)
         light: {
           canvas: '#EAE0CE',
           'canvas-soft': '#F4ECE1',
@@ -24,7 +22,6 @@ export default {
           'on-dark': '#FAF6EE',
           accent: '#B5482E',
         },
-        // Dark Palette (Sumi & Charred Cedar: Canvas #121316, Card Surface #23262F, Text #E8E6DF, Border #383B44, Accent Gold #D4A853)
         dark: {
           canvas: '#121316',
           'canvas-soft': '#1E1F24',
@@ -45,7 +42,6 @@ export default {
           'on-light': '#121316',
           accent: '#D4A853',
         },
-        // Brand & Accent tokens
         terracotta: {
           DEFAULT: '#B5482E',
           hover: '#9E3D27',
@@ -95,7 +91,6 @@ export default {
         'night-glow': '0 8px 24px -4px rgba(0, 0, 0, 0.5)',
         'hanko-glow': '0 0 12px rgba(181, 72, 46, 0.35)',
       },
-      // Deliberate Border Radii: 0px to 3px for architectural structure & stationery craft
       borderRadius: {
         none: '0px',
         xs: '2px',

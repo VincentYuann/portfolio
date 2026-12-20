@@ -65,9 +65,7 @@ export const EmblemKanjiSelector: React.FC<EmblemKanjiSelectorProps> = ({
       )}
 
       <div className={isEmbedded ? 'pt-1.5 space-y-2.5' : 'pt-2 space-y-3'}>
-        {/* Top Header: Seal Box + Kanji Browse & Romaji Subtitle Stack */}
         <div className="flex items-center gap-3">
-          {/* Visual Seal Preview Box */}
           <div
             className={`relative shrink-0 flex items-center justify-center rounded-xl border border-terracotta/60 dark:border-[#D4A853]/40 bg-terracotta/5 dark:bg-[#D4A853]/10 overflow-hidden shadow-inner p-1 ${
               isEmbedded ? 'w-12 h-12' : 'w-14 h-14'
@@ -96,9 +94,7 @@ export const EmblemKanjiSelector: React.FC<EmblemKanjiSelectorProps> = ({
             )}
           </div>
 
-          {/* Controls Column */}
           <div className="flex-1 min-w-0 space-y-1.5">
-            {/* Browse Kanji Button */}
             <Button
               type="button"
               variant="outline"
@@ -120,7 +116,6 @@ export const EmblemKanjiSelector: React.FC<EmblemKanjiSelectorProps> = ({
               </span>
             </Button>
 
-            {/* Romaji Subtitle Input */}
             {onKanjiSubtitleChange && (
               <Input
                 type="text"
@@ -135,7 +130,6 @@ export const EmblemKanjiSelector: React.FC<EmblemKanjiSelectorProps> = ({
           </div>
         </div>
 
-        {/* Logo URL / File Upload Row (when logo option enabled) */}
         {showLogoOption && onLogoUrlChange && (
           <div className="flex flex-col gap-1.5 pt-2.5 border-t border-light-border/40 dark:border-dark-border/40">
             <div className="flex items-center gap-1.5">

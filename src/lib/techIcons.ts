@@ -1,11 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import {
-  // Core AI & ML
   SiPytorch,
   SiTensorflow,
   SiGooglegemini,
 
-  // Core Languages & Runtimes
   SiRust,
   SiPython,
   SiGo,
@@ -13,19 +11,16 @@ import {
   SiJavascript,
   SiNodedotjs,
 
-  // Core Frontend & Web
   SiReact,
   SiNextdotjs,
   SiTailwindcss,
   SiVite,
   SiThreedotjs,
 
-  // Core Backend & DB
   SiFastapi,
   SiPostgresql,
   SiSupabase,
 
-  // Core Cloud & DevOps
   SiDocker,
   SiKubernetes,
   SiLinux,
@@ -42,6 +37,11 @@ export type TechIconComponent = React.ComponentType<{
   color?: string;
 }>;
 
+const wrapLucideIcon = (Icon: typeof Bot): TechIconComponent => {
+  const Wrapped: TechIconComponent = (props) => React.createElement(Icon, props);
+  return Wrapped;
+};
+
 export interface TechIconMatch {
   Icon: TechIconComponent | null;
   svgString: string | null;
@@ -57,11 +57,6 @@ export interface TechIconHookResult {
   canonicalName: string;
 }
 
-/**
- * Curated Core Local Registry for instantaneous (0ms) offline rendering.
- * All other technologies are dynamically resolved on demand via jsDelivr Simple Icons CDN
- * and cached permanently in localStorage.
- */
 export const LOCAL_TECH_REGISTRY: Record<string, { icon: TechIconComponent; name: string }> = {
   typescript: { icon: SiTypescript, name: 'TypeScript' },
   javascript: { icon: SiJavascript, name: 'JavaScript' },
@@ -87,14 +82,11 @@ export const LOCAL_TECH_REGISTRY: Record<string, { icon: TechIconComponent; name
   gcp: { icon: SiGooglecloud, name: 'Google Cloud' },
   googlecloud: { icon: SiGooglecloud, name: 'Google Cloud' },
   threejs: { icon: SiThreedotjs, name: 'Three.js' },
-  openai: { icon: Bot as unknown as TechIconComponent, name: 'OpenAI' },
-  cuda: { icon: Cpu as unknown as TechIconComponent, name: 'CUDA' },
-  aws: { icon: Cloud as unknown as TechIconComponent, name: 'AWS' },
+  openai: { icon: wrapLucideIcon(Bot), name: 'OpenAI' },
+  cuda: { icon: wrapLucideIcon(Cpu), name: 'CUDA' },
+  aws: { icon: wrapLucideIcon(Cloud), name: 'AWS' },
 };
 
-/**
- * Common Aliases for natural developer terminology
- */
 export const TECH_ALIASES: Record<string, string> = {
   k8s: 'kubernetes',
   postgres: 'postgresql',
@@ -125,9 +117,6 @@ export const TECH_ALIASES: Record<string, string> = {
   llamaindex: 'llamaindex',
 };
 
-/**
- * Normalize human technology input to a slug compatible with icon registries
- */
 export function normalizeTechSlug(input: string): string {
   if (!input) return '';
   const raw = input.toLowerCase().trim();
@@ -149,12 +138,10 @@ export function normalizeTechSlug(input: string): string {
   return norm;
 }
 
-// Global in-memory cache for dynamic SVG strings (slug -> SVG content or null)
 const SVG_CACHE = new Map<string, string | null>();
 const PENDING_PROMISES = new Map<string, Promise<string | null>>();
 const CACHE_PREFIX = 'tech_svg_v2_';
 
-// Seed SVG cache from localStorage
 if (typeof window !== 'undefined') {
   try {
     for (let i = 0; i < localStorage.length; i++) {
@@ -172,9 +159,6 @@ if (typeof window !== 'undefined') {
   } catch {}
 }
 
-/**
- * Format SVG string to ensure it inherits currentColor and scales properly
- */
 function sanitizeSvg(rawSvg: string): string {
   return rawSvg
     .replace(/<svg\b([^>]*)>/i, (_match, attrs) => {
@@ -188,27 +172,19 @@ function sanitizeSvg(rawSvg: string): string {
     .replace(/stroke="(?!none)[^"]*"/gi, 'stroke="currentColor"');
 }
 
-/**
- * Dynamically resolves an SVG logo for any technology via jsDelivr Simple Icons & Devicon
- * with zero rate-limiting and global multi-CDN caching.
- * If not found, returns null (clean fallback to pure text, NO emojis).
- */
 export async function fetchTechIconSvg(tag: string): Promise<string | null> {
   const slug = normalizeTechSlug(tag);
   if (!slug) return null;
 
-  // 1. In-memory cache hit
   if (SVG_CACHE.has(slug)) {
     return SVG_CACHE.get(slug) ?? null;
   }
 
-  // 2. Pending network request deduplication
   if (PENDING_PROMISES.has(slug)) {
     return PENDING_PROMISES.get(slug)!;
   }
 
   const promise = (async (): Promise<string | null> => {
-    // Uncapped, high-performance CDNs (jsDelivr simple-icons, jsDelivr devicon)
     const endpoints = [
       `https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/${slug}.svg`,
       `https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/${slug}/${slug}-original.svg`,
@@ -232,11 +208,9 @@ export async function fetchTechIconSvg(tag: string): Promise<string | null> {
           }
         }
       } catch {
-        // network issue, try next endpoint
       }
     }
 
-    // Explicitly not found across all registries
     SVG_CACHE.set(slug, null);
     try {
       localStorage.setItem(`${CACHE_PREFIX}${slug}`, 'NULL');
@@ -250,9 +224,6 @@ export async function fetchTechIconSvg(tag: string): Promise<string | null> {
   return result;
 }
 
-/**
- * React hook to resolve tech icons with automatic dynamic discovery
- */
 export function useTechIcon(tag: string): TechIconHookResult {
   const norm = normalizeTechSlug(tag);
   const localMatch = LOCAL_TECH_REGISTRY[norm];
@@ -315,9 +286,6 @@ export function useTechIcon(tag: string): TechIconHookResult {
   };
 }
 
-/**
- * Synchronous badge inspector (checks local registry and local SVG cache)
- */
 export function getTechBadgeIcon(tag: string): TechIconMatch {
   if (!tag || !tag.trim()) {
     return { Icon: null, svgString: null, isOfficialBrand: false, canonicalName: tag || '' };
@@ -345,7 +313,6 @@ export function getTechBadgeIcon(tag: string): TechIconMatch {
     };
   }
 
-  // Pure text only (no emojis, no placeholders)
   return {
     Icon: null,
     svgString: null,
@@ -354,9 +321,6 @@ export function getTechBadgeIcon(tag: string): TechIconMatch {
   };
 }
 
-/**
- * Queries Iconify for matching icons when searching, filtered strictly to tech/brand libraries
- */
 export async function searchTechIcons(query: string): Promise<string[]> {
   const q = query.trim().toLowerCase();
   if (!q) return [];
@@ -367,7 +331,6 @@ export async function searchTechIcons(query: string): Promise<string[]> {
     const data = await res.json();
     const icons = (data.icons as string[]) || [];
 
-    // Strictly whitelist developer / tech-specific icon sets
     const techPrefixes = ['simple-icons:', 'devicon:', 'logos:', 'skill-icons:'];
     const names = new Set<string>();
 
@@ -375,9 +338,9 @@ export async function searchTechIcons(query: string): Promise<string[]> {
       if (!techPrefixes.some((p) => ic.startsWith(p))) return;
 
       const parts = ic.split(':');
-      if (parts.length === 2) {
-        // Strip style suffixes like -line, -fill, -solid, -outline, -original, -plain, -icon
-        const rawName = parts[1]
+      const rawPart = parts[1];
+      if (parts.length === 2 && rawPart) {
+        const rawName = rawPart
           .replace(/-(original|plain|icon|wordmark|line|fill|solid|outline|dark|light)$/i, '')
           .replace(/[-_]/g, ' ')
           .trim();

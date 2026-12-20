@@ -23,7 +23,6 @@ import { DEFAULT_ABOUT_MENU } from '../../../lib/constants';
 export const AboutEditor: React.FC = () => {
   const { profile: contextProfile, refresh } = useSiteData();
 
-  // Collapsible cards state
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({
     portrait: false,
     menu: false,
@@ -33,7 +32,6 @@ export const AboutEditor: React.FC = () => {
     setCollapsed((prev) => ({ ...prev, [section]: !prev[section] }));
   };
 
-  // Form State
   const [aboutImageUrl, setAboutImageUrl] = useState<string>('');
   const [aboutDescription, setAboutDescription] = useState<string>(
     'Education, engineering background, and future aspirations.'
@@ -48,7 +46,6 @@ export const AboutEditor: React.FC = () => {
 
   const { notifyDirty, notifyClean } = useAdminDirty('about');
 
-  // Sync state from context
   useEffect(() => {
     if (contextProfile) {
       setAboutImageUrl(contextProfile.about_image_url || contextProfile.avatar_url || '');
@@ -63,7 +60,6 @@ export const AboutEditor: React.FC = () => {
     }
   }, [contextProfile]);
 
-  // Photo Upload Handler
   const handleImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -94,7 +90,6 @@ export const AboutEditor: React.FC = () => {
     }
   };
 
-  // Menu item mutations
   const updateMenuItem = (index: number, patch: Partial<AboutMenuItem>) => {
     notifyDirty();
     setMenuItems((prev) =>
@@ -135,7 +130,6 @@ export const AboutEditor: React.FC = () => {
 
       await withTimeout(
         (async () => {
-          // Save about me fields & menu to profile table
           const { error: profileErr } = await supabase
             .from('profile')
             .update({
@@ -166,7 +160,6 @@ export const AboutEditor: React.FC = () => {
     }
   };
 
-  // Keyboard shortcut Ctrl+S / Cmd+S
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 's') {
@@ -180,7 +173,6 @@ export const AboutEditor: React.FC = () => {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      {/* Universal Section Header */}
       <EditorSectionHeader
         title="About Me &amp; Story Menu"
         subtitle="Manage your vertical portrait photo, credentials, and custom menu sections (Education, Background, Achievements, Vision)."
@@ -189,7 +181,6 @@ export const AboutEditor: React.FC = () => {
         saveLabel="Save About Me"
       />
 
-      {/* ── CARD 1: Portrait Image & Credentials ── */}
       <div className="rounded-[3px] border border-light-border dark:border-dark-border bg-light-surface-card dark:bg-dark-surface-card overflow-hidden shadow-2xs">
         <button
           type="button"
@@ -212,7 +203,6 @@ export const AboutEditor: React.FC = () => {
         {!collapsed.portrait && (
           <div className="p-4 sm:p-6 space-y-5">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
-              {/* Photo Preview Frame (Vertical Rectangle) */}
               <div className="md:col-span-4 flex flex-col items-center">
                 <div className="w-36 h-48 sm:w-40 sm:h-52 rounded-[3px] overflow-hidden border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-canvas shadow-xs relative group">
                   <img
@@ -237,7 +227,6 @@ export const AboutEditor: React.FC = () => {
                 </span>
               </div>
 
-              {/* Photo URL & Upload Action */}
               <div className="md:col-span-8 space-y-4">
                 <div>
                   <Label className="text-xs font-medium text-light-ink-muted dark:text-dark-ink-muted mb-1 block">
@@ -339,7 +328,6 @@ export const AboutEditor: React.FC = () => {
         )}
       </div>
 
-      {/* ── CARD 2: Editorial Menu Sections (Customly Configurable) ── */}
       <div className="rounded-[3px] border border-light-border dark:border-dark-border bg-light-surface-card dark:bg-dark-surface-card overflow-hidden shadow-2xs">
         <button
           type="button"

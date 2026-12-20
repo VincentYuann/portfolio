@@ -131,8 +131,7 @@ const UNIVERSAL_PROMPT_PILLS = [
   },
 ];
 
-// File upload constraints matching AI Agent backend (app/files.py & app/config.py)
-const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB hard limit
+const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024;
 const ALLOWED_MIME_TYPES = new Set([
   'image/png',
   'image/jpeg',
@@ -179,7 +178,6 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
     }
   };
 
-  // Multi-turn conversational interaction state
   const [interactionId, setInteractionId] = useState<string | null>(null);
   const [callerContext, setCallerContext] = useState<{ userType: string; email?: string | null } | null>(null);
 
@@ -190,7 +188,6 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
   const [expandedTelemetryId, setExpandedTelemetryId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Auto-generate and clean up object URLs for image preview thumbnails
   useEffect(() => {
     if (
       attachedFile &&
@@ -203,7 +200,6 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
     setFilePreviewUrl(null);
   }, [attachedFile]);
 
-  // Automatically clear attached file if user is logged out or is not an administrator
   useEffect(() => {
     if (!isAdmin && attachedFile) {
       setAttachedFile(null);
@@ -213,7 +209,6 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
     }
   }, [isAdmin, attachedFile]);
 
-  // Chat window size & position state (responsive initial dimensions)
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 640 : false
   );
@@ -233,7 +228,6 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
   const [windowPos, setWindowPos] = useState<{ x: number; y: number } | null>(null);
   const chatWindowRef = useRef<HTMLDivElement>(null);
 
-  // Initial welcome message reflecting Vincent's architectural perspective
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'welcome-msg',
@@ -243,7 +237,6 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
     },
   ]);
 
-  // Update bounds on window resize atomically without stale closure dependencies
   useEffect(() => {
     let resizeTimer: number | null = null;
     const handleResize = () => {
@@ -255,7 +248,6 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
         setIsMobile(mobile);
 
         if (mobile) {
-          // Bottom-sheet mode on mobile: release floating desktop coordinates
           setWindowPos(null);
         } else {
           setIsExpandedMobile(false);
@@ -288,9 +280,6 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
     };
   }, []);
 
-  // MessageScrollerProvider owns intelligent streaming follow and scroll anchoring without jumping
-
-  // Modal open/close lifecycle: auto-focus input on open, restore focus to launcher on close
   useEffect(() => {
     const timer = setTimeout(() => {
       if (window.innerWidth >= 640) {
@@ -313,7 +302,6 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
     };
   }, []);
 
-  // Ensure DOM inline position styles are cleared when window is docked to bottom-right corner
   useEffect(() => {
     if (!windowPos && chatWindowRef.current) {
       chatWindowRef.current.style.top = '';
@@ -328,7 +316,6 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
     }
   }, [windowPos, isMobile, windowSize.width, windowSize.height]);
 
-  // Global hotkeys: Cmd+K / Ctrl+K toggles widget, Escape closes it, Tab cycles focus within modal
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -343,7 +330,6 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
         return;
       }
 
-      // Modal focus trapping for WCAG 2.1.2 compliance
       if (e.key === 'Tab' && chatWindowRef.current) {
         const focusable = chatWindowRef.current.querySelectorAll<HTMLElement>(
           'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -352,12 +338,14 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
           const firstElement = focusable[0];
           const lastElement = focusable[focusable.length - 1];
 
-          if (e.shiftKey && document.activeElement === firstElement) {
-            e.preventDefault();
-            lastElement.focus();
-          } else if (!e.shiftKey && document.activeElement === lastElement) {
-            e.preventDefault();
-            firstElement.focus();
+          if (firstElement && lastElement) {
+            if (e.shiftKey && document.activeElement === firstElement) {
+              e.preventDefault();
+              lastElement.focus();
+            } else if (!e.shiftKey && document.activeElement === lastElement) {
+              e.preventDefault();
+              firstElement.focus();
+            }
           }
         }
       }
@@ -371,13 +359,11 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
     return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   };
 
-
   const handleSendMessage = async (textToSend?: string) => {
     const rawText = textToSend ?? inputValue;
     const trimmed = rawText.trim();
     if ((!trimmed && !attachedFile) || isStreaming) return;
 
-    // Guard against devtool state manipulation or unauthorized file attachment
     if (attachedFile && !isAdmin) {
       toast.info('Admin Privilege Required', {
         description: 'File attachments and multimodal analysis are restricted to administrator sessions. Please ask your questions via text!',
@@ -407,7 +393,6 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
     const startTime = performance.now();
 
     try {
-      // Execute call to Gemini Agent microservice with REAL-TIME SSE streaming
       let accumulated = '';
       const data: ChatResponse = await sendToAiAgent({
         message: trimmed || 'Please inspect the attached document or image.',
@@ -432,7 +417,6 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
         });
       }
 
-      // Eagerly refresh site data if in admin session to synchronize any database mutations
       if (isAdmin) {
         refreshSiteData().catch((err) => console.warn('Post-interaction site refresh caught:', err));
       }
@@ -459,7 +443,7 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
         },
       };
       setMessages((prev) => [...prev, finalAiMsg]);
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (streamIntervalRef.current) {
         clearInterval(streamIntervalRef.current);
       }
@@ -617,20 +601,19 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
 
     for (let i = 0; i < items.length; i++) {
       const item = items[i];
-      if (item.kind === 'file') {
-        e.preventDefault();
-        if (!isAdmin) {
-          toast.info('Admin Privilege Required', {
-            description: 'File attachments and multimodal analysis are restricted to administrator sessions. Please ask your questions via text!',
-            duration: 5000,
-          });
-          return;
-        }
-        const file = item.getAsFile();
-        if (file) {
-          validateAndStageFile(file);
-          return;
-        }
+      if (!item || item.kind !== 'file') continue;
+      e.preventDefault();
+      if (!isAdmin) {
+        toast.info('Admin Privilege Required', {
+          description: 'File attachments and multimodal analysis are restricted to administrator sessions. Please ask your questions via text!',
+          duration: 5000,
+        });
+        return;
+      }
+      const file = item.getAsFile();
+      if (file) {
+        validateAndStageFile(file);
+        return;
       }
     }
   };
@@ -653,7 +636,7 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
   const handleDragLeave = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (e.currentTarget.contains(e.relatedTarget as Node)) return;
+    if (e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget)) return;
     setIsDraggingFile(false);
   };
 
@@ -670,14 +653,11 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
         });
         return;
       }
-      validateAndStageFile(files[0]);
+      const droppedFile = files[0];
+      if (droppedFile) validateAndStageFile(droppedFile);
     }
   };
 
-
-  /* ─────────────────────────────────────────────────────────────────────────
-     WINDOW DRAGGING (DESKTOP) & SWIPE-TO-DISMISS (MOBILE)
-     ───────────────────────────────────────────────────────────────────────── */
   const { handleDesktopDragStart } = useDraggableWindow({
     chatWindowRef,
     windowPos,
@@ -702,9 +682,6 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
     }
   };
 
-  /* ─────────────────────────────────────────────────────────────────────────
-     WINDOW RESIZING (DESKTOP)
-     ───────────────────────────────────────────────────────────────────────── */
   const resizeRafRef = useRef<number | null>(null);
 
   const handleResizeStart = (
@@ -715,11 +692,11 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
     e.stopPropagation();
     if (e.button !== 0 || isMobile) return;
 
-    const target = e.currentTarget as HTMLElement;
+    const target = e.currentTarget;
+    if (!(target instanceof HTMLElement)) return;
     try {
       target.setPointerCapture(e.pointerId);
     } catch {
-      // Ignore pointer capture fallback
     }
 
     const rect = chatWindowRef.current?.getBoundingClientRect();
@@ -797,7 +774,6 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
       try {
         target.releasePointerCapture(upEv.pointerId);
       } catch {
-        // Ignore pointer release
       }
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
@@ -861,13 +837,11 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
           aria-modal="true"
           aria-labelledby="ai-chat-title"
         >
-          {/* Subtle Outer Joinery Corner Brackets (Desktop Only) */}
           <div className="hidden sm:block absolute top-1.5 left-1.5 w-2.5 h-2.5 border-t border-l border-terracotta/50 dark:border-ochre/40 pointer-events-none z-40" />
           <div className="hidden sm:block absolute top-1.5 right-1.5 w-2.5 h-2.5 border-t border-r border-terracotta/50 dark:border-ochre/40 pointer-events-none z-40" />
           <div className="hidden sm:block absolute bottom-1.5 left-1.5 w-2.5 h-2.5 border-b border-l border-terracotta/50 dark:border-ochre/40 pointer-events-none z-40" />
           <div className="hidden sm:block absolute bottom-1.5 right-1.5 w-2.5 h-2.5 border-b border-r border-terracotta/50 dark:border-ochre/40 pointer-events-none z-40" />
 
-          {/* Desktop Resizing Affordances */}
           <div
             onPointerDown={(e) => handleResizeStart(e, 'nw')}
             className="hidden sm:flex absolute -top-1 -left-1 w-6 h-6 cursor-nwse-resize z-50 items-start justify-start p-1"
@@ -899,7 +873,6 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
             </svg>
           </div>
 
-          {/* Drag & Drop File Overlay */}
           {isDraggingFile && (
             <div className="absolute inset-0 z-50 bg-terracotta/95 dark:bg-dark-surface-raised/95 backdrop-blur-xs flex flex-col items-center justify-center p-6 text-white border-2 border-dashed border-white/70 animate-in fade-in duration-150 pointer-events-none select-none text-center">
               <div className="w-12 h-12 rounded-[2px] bg-white/20 flex items-center justify-center mb-2.5 shadow-sm">
@@ -916,7 +889,6 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
             </div>
           )}
 
-          {/* Mobile Sheet Handle Affordance (Tap or swipe up for fullscreen, swipe down to dismiss) */}
           <button
             type="button"
             onPointerDown={handleHeaderPointerDown}
@@ -927,7 +899,6 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
             <div className="w-10 h-1.5 rounded-[2px] bg-light-ink-subtle/30 dark:bg-dark-ink-subtle/30 hover:bg-terracotta/50 dark:hover:bg-ochre/50 transition-colors" />
           </button>
 
-          {/* ─── MODAL HEADER ─── */}
           <div
             onPointerDown={handleHeaderPointerDown}
             className="relative z-30 flex items-center justify-between px-4 py-3 border-b border-light-border dark:border-dark-border bg-light-surface-raised dark:bg-dark-surface-raised sm:cursor-grab active:cursor-grabbing select-none touch-none"
@@ -966,7 +937,6 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
               </div>
             </div>
 
-            {/* Header Action Controls (Accessible touch boundaries) */}
             <div
               className="flex items-center gap-1"
               onPointerDown={(e) => e.stopPropagation()}
@@ -1036,7 +1006,6 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
             </div>
           </div>
 
-          {/* ─── QUICK TOPIC PROMPTS (NON-CLIPPING HORIZONTAL SCROLLER) ─── */}
           <div className="relative z-30 px-3 py-2 border-b border-light-border/40 dark:border-dark-border/40 bg-light-surface dark:bg-dark-surface overflow-x-auto scrollbar-none flex items-center gap-1.5 whitespace-nowrap">
             {UNIVERSAL_PROMPT_PILLS.map((pill) => (
               <button
@@ -1052,12 +1021,10 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
             ))}
           </div>
 
-          {/* Screen reader live announcement for status transitions */}
           <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
             {isStreaming ? "Vincent's AI is synthesizing response..." : ""}
           </div>
 
-          {/* ─── CHAT MESSAGES SCROLLER (SHADCN CANONICAL PRIMITIVES) ─── */}
           <MessageScrollerProvider autoScroll>
             <MessageScroller className="flex-1">
               <MessageScrollerViewport>
@@ -1128,7 +1095,6 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
                     return (
                       <MessageScrollerItem key={msg.id} messageId={msg.id}>
                         <div className="flex flex-col space-y-1.5 animate-in fade-in duration-150">
-                          {/* Assistant Identity Row */}
                           <div className="flex items-center justify-between px-1">
                             <div className="flex items-center gap-2">
                               <div className="w-5 h-5 rounded-[2px] bg-terracotta text-white dark:bg-ochre dark:text-[#121316] flex items-center justify-center text-xs font-serif font-bold shadow-2xs select-none">
@@ -1148,9 +1114,7 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
                             )}
                           </div>
 
-                  {/* Clean Artisan Message Area (Full width fluid text container without nested card boxing) */}
                   <div className="relative pl-3 pr-2 py-1 select-text w-full group">
-                    {/* Copy Response Action */}
                     <div className="absolute top-0 right-1 z-20 flex items-center opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition-opacity">
                       <Tooltip>
                         <TooltipTrigger asChild>
@@ -1180,7 +1144,6 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
 
                     <MarkdownRenderer content={msg.text} />
 
-                    {/* Grounded Action Spec Card */}
                     {msg.specCard && (
                       <div className="mt-3 pt-2.5 border-t border-light-border/60 dark:border-dark-border/60">
                         <button
@@ -1203,7 +1166,6 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
                       </div>
                     )}
 
-                    {/* Inline Error Recovery Button for Failed Queries */}
                     {msg.failedPrompt && (
                       <div className="pt-2 flex items-center gap-2">
                         <button
@@ -1219,7 +1181,6 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
                     )}
                   </div>
 
-                  {/* Optional Telemetry Inspector Drawer (Admin only) */}
                   {isAdmin && msg.telemetry && (
                     <div className="px-1">
                       <button
@@ -1279,7 +1240,6 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
             );
                   })}
 
-                  {/* Live Streaming State */}
                   {isStreaming && (
                     <MessageScrollerItem messageId="streaming">
                       <div className="flex flex-col space-y-1.5 animate-in fade-in duration-150">
@@ -1317,9 +1277,7 @@ export const AiChatModal: React.FC<AiChatModalProps> = ({
             </MessageScroller>
           </MessageScrollerProvider>
 
-          {/* ─── INPUT DOCK BAR ─── */}
           <div className="relative z-30 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-light-border/40 dark:border-dark-border/40 bg-light-surface dark:bg-dark-surface">
-            {/* Staged file preview with canonical shadcn Attachment */}
             {attachedFile && (
               <div className="mb-2 animate-in fade-in duration-150">
                 <Attachment state="idle" size="sm">

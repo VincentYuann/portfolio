@@ -22,6 +22,5 @@ export interface SectionSideBackdropProps {
 }
 
 export const SectionSideBackdrop: React.FC<SectionSideBackdropProps> = () => {
-  // All section backgrounds disabled per user request (except wood on Edit & Login pages)
   return null;
 };

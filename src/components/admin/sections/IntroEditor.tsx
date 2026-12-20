@@ -20,6 +20,7 @@ import {
   CapabilityPillar,
   parsePillarTags,
   HankoCardConfig,
+  SiteProfile,
 } from '../../../context/SiteDataContext';
 import { EditorSectionHeader, SaveState } from '../shared/EditorSectionHeader';
 import { TechTagSelector } from '../shared/TechTagSelector';
@@ -45,7 +46,7 @@ interface IntroData {
   hanko_card: HankoCardConfig;
 }
 
-const mapProfileToIntroData = (profile: any): IntroData => ({
+const mapProfileToIntroData = (profile: Partial<SiteProfile>): IntroData => ({
   name: profile?.name || '',
   role: profile?.role || '',
   headline: profile?.headline || '',
@@ -90,7 +91,6 @@ export const IntroEditor: React.FC = () => {
     }
   }, [contextProfile]);
 
-  // Sync from context
   useEffect(() => {
     resetIntro();
   }, [resetIntro]);
@@ -114,7 +114,9 @@ export const IntroEditor: React.FC = () => {
     notifyDirty();
     setData((prev) => {
       const next = [...prev.capability_pillars];
-      next[idx] = { ...next[idx], ...patch };
+      const existing = next[idx];
+      if (!existing) return prev;
+      next[idx] = { ...existing, ...patch };
       return { ...prev, capability_pillars: next };
     });
   };
@@ -212,9 +214,8 @@ export const IntroEditor: React.FC = () => {
             .update({ ...data, updated_at: new Date().toISOString() })
             .eq('id', 1);
           if (error) {
-            // Graceful fallback if hanko_card or avatar_url column does not exist in Postgres yet
             if (error.code === '42703' || error.message?.includes('hanko_card') || error.message?.includes('avatar_url')) {
-              const { hanko_card, ...rest } = data as any;
+              const { hanko_card, ...rest } = data;
               let retry = await supabase
                 .from('profile')
                 .update({ ...rest, updated_at: new Date().toISOString() })
@@ -242,7 +243,6 @@ export const IntroEditor: React.FC = () => {
               throw error;
             }
           } else {
-            // Also synchronize local storage fallback
             if (data.hanko_card || data.avatar_url) {
               try {
                 localStorage.setItem(
@@ -278,7 +278,6 @@ export const IntroEditor: React.FC = () => {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      {/* Universal Section Header */}
       <EditorSectionHeader
         title="Intro & Profile Identity"
         subtitle="Configure the hero headline, technical domain shelves, and recruiter profile credentials."
@@ -288,7 +287,6 @@ export const IntroEditor: React.FC = () => {
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-        {/* CARD 1: Left Hero Canvas (Headline & Technical Domain Shelves) */}
         <div className="relative bg-light-surface-card dark:bg-dark-surface-card border border-light-border dark:border-dark-border rounded-xl shadow-xs classical-card-frame overflow-hidden">
                     <button
             type="button"
@@ -323,7 +321,6 @@ export const IntroEditor: React.FC = () => {
 
           {!collapsed.left_canvas && (
             <div className="p-4 sm:p-6 pt-2 sm:pt-2 space-y-6 border-t border-light-border/60 dark:border-dark-border/60">
-              {/* Primary Headline Input */}
               <div className="space-y-1.5">
                 <Label htmlFor="intro-headline" className="text-xs font-semibold text-light-ink dark:text-dark-ink">
                   Headline (Hero Statement)
@@ -338,7 +335,6 @@ export const IntroEditor: React.FC = () => {
                 />
               </div>
 
-              {/* Technical Domains Ribbon Configuration */}
               <div className="pt-4 border-t border-light-border/40 dark:border-dark-border/40 space-y-4">
                 <div className="flex items-center justify-between">
                   <h4 className="font-mono text-xs font-semibold text-light-ink dark:text-dark-ink uppercase tracking-wider">
@@ -411,7 +407,6 @@ export const IntroEditor: React.FC = () => {
           )}
         </div>
 
-        {/* CARD 2: Right Profile Plaque (Recruiter Credentials, Hanko Seal, Channels) */}
         <div className="relative bg-light-surface-card dark:bg-dark-surface-card border border-light-border dark:border-dark-border rounded-xl shadow-xs classical-card-frame overflow-hidden">
                     <button
             type="button"
@@ -443,7 +438,6 @@ export const IntroEditor: React.FC = () => {
 
           {!collapsed.right_plaque && (
             <div className="p-4 sm:p-6 pt-2 sm:pt-2 space-y-5 border-t border-light-border/60 dark:border-dark-border/60">
-              {/* Identity & Role */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <Label htmlFor="intro-name" required className="text-xs font-semibold">Display Name</Label>
@@ -469,12 +463,10 @@ export const IntroEditor: React.FC = () => {
                 </div>
               </div>
 
-              {/* Profile Picture */}
               <div className="pt-3 border-t border-light-border/40 dark:border-dark-border/40 space-y-2">
                 <Label className="text-xs font-semibold text-light-ink dark:text-dark-ink">Profile Picture</Label>
 
                 <div className="flex items-center gap-4 p-3 rounded-[3px] bg-light-surface-raised dark:bg-dark-surface-muted border border-light-border dark:border-dark-border">
-                  {/* Circular Avatar Preview via shadcn Avatar */}
                   <div className="relative shrink-0">
                     <Avatar className="size-16 sm:size-18 border border-light-border dark:border-dark-border shadow-xs ring-2 ring-light-border/30 dark:ring-dark-border/40">
                       <AvatarImage
@@ -490,7 +482,6 @@ export const IntroEditor: React.FC = () => {
                     </Avatar>
                   </div>
 
-                  {/* Actions */}
                   <div className="flex flex-wrap items-center gap-2">
                     <input
                       type="file"
@@ -537,7 +528,6 @@ export const IntroEditor: React.FC = () => {
                 </div>
               </div>
 
-              {/* Recruiter Credentials & Status */}
               <div className="space-y-3 pt-3 border-t border-light-border/40 dark:border-dark-border/40">
                 <div>
                   <Label className="text-xs font-medium text-light-ink-muted dark:text-dark-ink-muted mb-1 flex items-center gap-1.5">
@@ -576,9 +566,6 @@ export const IntroEditor: React.FC = () => {
                 </div>
               </div>
 
-
-
-              {/* Public Channels & Contact (Synced across Hero Card and Contact Section) */}
               <div className="pt-3 border-t border-light-border/40 dark:border-dark-border/40 space-y-2.5">
                 <h4 className="font-mono text-xs font-semibold text-light-ink dark:text-dark-ink uppercase tracking-wider">
                   Direct Contact Channels

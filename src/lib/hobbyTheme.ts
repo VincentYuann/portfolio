@@ -1,6 +1,3 @@
-/**
- * Centralized theme color mappings for hobby categories
- */
 export const getCategoryStyle = (category?: string, _idx: number = 0): string => {
   const cat = (category || '').toLowerCase();
   if (cat.includes('food') || cat.includes('culinary') || cat.includes('tea') || cat.includes('coffee') || cat.includes('plant') || cat.includes('dining')) {

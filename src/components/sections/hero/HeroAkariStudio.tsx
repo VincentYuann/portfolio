@@ -24,8 +24,6 @@ const normalizeUrl = (url?: string) => {
 
 const formatHeadline = (text: string) => {
   if (!text) return '';
-  // Replace standard hyphens in compound words like full-stack with a non-breaking hyphen (\u2011)
-  // to prevent clumsy breaks across lines (e.g. "full-" on line 1 and "stack" on line 2)
   return text.replace(/(\b\w+)-(\w+\b)/g, '$1\u2011$2');
 };
 
@@ -43,7 +41,6 @@ export const HeroAkariStudio: React.FC<HeroAkariStudioProps> = ({ onNavigate }) 
   const githubUrl = normalizeUrl(profile?.github) || 'https://github.com/VincentYuann';
   const linkedinUrl = normalizeUrl(profile?.linkedin) || 'https://www.linkedin.com/in/yuanvincent';
 
-  // Resume PDF URL with live Supabase query and fallback
   const [supabasePdfUrl, setSupabasePdfUrl] = useState(getResumePdfUrl());
 
   useEffect(() => {
@@ -70,11 +67,9 @@ export const HeroAkariStudio: React.FC<HeroAkariStudioProps> = ({ onNavigate }) 
     }
   };
 
-  // Dynamic Hanko Card Configuration (from DB profile.hanko_card)
   const hanko = profile?.hanko_card;
   const avatarUrl = hanko?.avatarUrl || profile?.avatar_url || '';
 
-  // Dynamic Technical Domains (synced directly with DB profile.capability_pillars)
   const capabilityPillars = Array.isArray(profile?.capability_pillars)
     ? profile.capability_pillars
     : [];
@@ -84,9 +79,7 @@ export const HeroAkariStudio: React.FC<HeroAkariStudioProps> = ({ onNavigate }) 
       id="home"
       className="relative w-full min-h-[100dvh] pt-20 sm:pt-24 lg:pt-26 2xl:pt-32 pb-12 sm:pb-16 lg:pb-18 2xl:pb-24 flex flex-col justify-center overflow-hidden"
     >
-      {/* Full-Bleed Panoramic Sumi-e Dual Day/Night Masterpiece Banner */}
       <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none flex items-center justify-center">
-        {/* Day Theme Backdrop (Panoramic Sumi-e Dawn Lake - 2752x1536 Full View) */}
         <img
           src="./images/day-hero.webp"
           alt="Panoramic sumi-e day lake with blossoms painting backdrop"
@@ -95,7 +88,6 @@ export const HeroAkariStudio: React.FC<HeroAkariStudioProps> = ({ onNavigate }) 
           decoding="async"
         />
 
-        {/* Night Theme Backdrop (Midnight Sumi-e Lake with Lantern Boat - 2752x1536 Full View) */}
         <img
           src="./images/night-hero.webp"
           alt="Panoramic sumi-e midnight lake with lantern boat painting backdrop"
@@ -104,28 +96,19 @@ export const HeroAkariStudio: React.FC<HeroAkariStudioProps> = ({ onNavigate }) 
           decoding="async"
         />
 
-        {/* Delicate non-intrusive legibility backplate for typography */}
         <div className="absolute inset-y-0 left-0 w-full sm:w-2/5 bg-gradient-to-r from-light-canvas/20 via-light-canvas/5 to-transparent dark:from-dark-canvas/25 dark:via-dark-canvas/5 to-transparent pointer-events-none z-0" />
 
       </div>
 
-      {/* Main Studio Frame Layout: Left Workspace + Right Hanko Card */}
       <div className="w-full max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-2 sm:py-3 flex flex-col gap-4 sm:gap-6 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 lg:gap-8 items-center">
-          
-          {/* 
-            LEFT MAIN WORKSPACE (Akari Canvas - 7 Columns)
-            Display headline in Zen Old Mincho, Action buttons,
-            and Dynamic Tech Domains Ribbon mapped directly from the DB profile.
-          */}
+
           <div className="lg:col-span-7 xl:col-span-7 flex flex-col gap-4 sm:gap-6 order-1 lg:order-1">
             <div className="space-y-3 sm:space-y-4 max-w-3xl">
-              {/* Bold Serif Editorial Display Headline - United compound words with non-breaking hyphens */}
               <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-5xl xl:text-6xl font-normal text-light-ink dark:text-dark-ink leading-[1.18] tracking-tight max-w-3xl">
                 {formatHeadline(headline) || 'Software & AI Systems Engineer'}
               </h1>
 
-              {/* Action Buttons: 2 decisive recruiter & hiring manager CTAs */}
               <div className="pt-2 sm:pt-3 flex flex-row flex-wrap items-center gap-3 sm:gap-3.5">
                 <a
                   href="#featured-works"
@@ -141,7 +124,6 @@ export const HeroAkariStudio: React.FC<HeroAkariStudioProps> = ({ onNavigate }) 
                   <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </a>
 
-                {/* 1-Click Hard Resume PDF Download */}
                 <button
                   type="button"
                   onClick={handleDownloadPdf}
@@ -155,10 +137,6 @@ export const HeroAkariStudio: React.FC<HeroAkariStudioProps> = ({ onNavigate }) 
               </div>
             </div>
 
-            {/* 
-              3 TECH STACK CORE PILLARS (Rendered dynamically from DB profile.capability_pillars)
-              Fine-tuned into a balanced, elegant stationery shelf to preserve lake scenery
-            */}
             {capabilityPillars.length > 0 && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3.5 items-stretch pt-3 sm:pt-5 border-t border-light-border/50 dark:border-dark-border/50 max-w-3xl">
                 {capabilityPillars.map((pillar, idx) => {
@@ -175,7 +153,6 @@ export const HeroAkariStudio: React.FC<HeroAkariStudioProps> = ({ onNavigate }) 
                         </span>
                       </div>
 
-                      {/* Dynamic official technology tags from DB */}
                       {tags.length > 0 && (
                         <div className="flex flex-wrap items-center gap-1.5 pt-1">
                           {tags.map((tag) => (
@@ -195,15 +172,9 @@ export const HeroAkariStudio: React.FC<HeroAkariStudioProps> = ({ onNavigate }) 
             )}
           </div>
 
-          {/* 
-            RIGHT COLUMN: RECRUITER IDENTITY PLAQUE (Atelier Washi Stationery Plaque)
-            Yamato-hi (Silver Ratio) Proportions: ~1 : 1.35 vertical elegance.
-            Semi-transparent at rest to reveal ambient backdrop, solid on hover.
-          */}
           <aside className="lg:col-span-5 xl:col-span-5 flex flex-col items-center lg:items-end justify-center order-2 lg:order-2 relative w-full mt-4 lg:mt-0">
             <div className="double-frame-simple bg-light-surface/20 dark:bg-dark-surface/20 backdrop-blur-sm hover:bg-light-surface/95 dark:hover:bg-dark-surface/95 rounded-[3px] p-6 sm:p-7 flex flex-col justify-between gap-5 sm:gap-6 w-full max-w-[340px] sm:max-w-[360px] relative group z-10 transition-all duration-300">
 
-              {/* Box Top Header: Centered Credential & Geographic Anchor */}
               <div className="w-full flex flex-col items-center text-center gap-1.5 pb-4 border-b border-light-border/60 dark:border-dark-border/60 relative z-10">
                 <div className="flex items-center justify-center gap-2 font-sans text-[15px] sm:text-base font-semibold text-light-ink dark:text-dark-ink tracking-tight">
                   <GraduationCap className="w-4.5 h-4.5 text-terracotta/85 dark:text-ochre/90 shrink-0" />
@@ -215,15 +186,12 @@ export const HeroAkariStudio: React.FC<HeroAkariStudioProps> = ({ onNavigate }) 
                 </div>
               </div>
 
-              {/* Core Profile Stack: Centered Avatar */}
               <div className="w-full flex flex-col items-center text-center gap-3.5 py-1 relative z-10">
-                {/* Thematic Profile Picture (Garden Window / Ink-Wash / Stele / Hanko) */}
                 <ThematicAvatar
                   src={avatarUrl}
                   alt={displayName || 'Profile Avatar'}
                 />
 
-                {/* Identity: Centered Full-width Name & Title */}
                 <div className="w-full flex flex-col items-center text-center gap-1">
                   <h2 className="font-display text-2xl sm:text-3xl font-semibold text-light-ink dark:text-dark-ink tracking-tight leading-tight truncate max-w-full">
                     {displayName || 'Vincent Yuan'}
@@ -234,7 +202,6 @@ export const HeroAkariStudio: React.FC<HeroAkariStudioProps> = ({ onNavigate }) 
                 </div>
               </div>
 
-              {/* Direct Channels Dock: 3 Action Buttons */}
               <div className="w-full pt-4 border-t border-light-border/60 dark:border-dark-border/60 relative z-10">
                 <div className="grid grid-cols-3 gap-2">
                   <a
@@ -270,8 +237,8 @@ export const HeroAkariStudio: React.FC<HeroAkariStudioProps> = ({ onNavigate }) 
                       if (el) {
                         el.scrollIntoView({ behavior: 'smooth' });
                         setTimeout(() => {
-                          const nameInput = document.getElementById('contact-name') as HTMLInputElement | null;
-                          if (nameInput) {
+                          const nameInput = document.getElementById('contact-name');
+                          if (nameInput instanceof HTMLInputElement) {
                             nameInput.focus({ preventScroll: true });
                           }
                         }, 400);
